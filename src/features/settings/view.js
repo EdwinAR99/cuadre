@@ -1,0 +1,166 @@
+/** Vista Ajustes: tema, moneda, notificaciones, categorías y datos. */
+import { store, save, upsert, remove, reset, clearAll } from '../../data/store.js';
+import { COLORES, MONEDAS } from '../../data/constants.js';
+import { todayISO } from '../../utils/date.js';
+import { esc } from '../../utils/format.js';
+import { render } from '../../core/router.js';
+import { applyTheme } from '../../core/theme.js';
+import { resetTxFilter } from '../../core/ui-state.js';
+import { confirmSheet, toast } from '../../ui/sheet.js';
+import { isNative } from '../../services/platform.js';
+import * as notifications from '../../services/notifications/index.js';
+
+const PERM_TEXT = {
+  granted: 'Permiso concedido',
+  denied: 'Permiso bloqueado. Actívalo en la configuración del sistema.',
+  default: 'Permiso aún no solicitado',
+  unsupported: 'No soportado en este dispositivo',
+};
+const TEMAS = [['claro', 'Claro'], ['oscuro', 'Oscuro'], ['sistema', 'Auto']];
+
+function categoryChips(tipo) {
+  return store.state.categories.filter((c) => c.tipo === tipo)
+    .map((c) => `<span class="cat-chip">${c.icono} ${esc(c.nombre)}<button data-delcat="${c.id}" aria-label="Eliminar ${esc(c.nombre)}">✕</button></span>`).join('');
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(store.state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `gestor-gastos-${todayISO()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function onToggleNotifications(checked) {
+  const st = store.state.settings;
+  if (!checked) {
+    st.notificaciones = false;
+    save();
+    toast('Recordatorios desactivados');
+  } else {
+    const p = await notifications.requestPermission();
+    st.notificaciones = p === 'granted';
+    save();
+    if (p === 'granted') toast('🔔 Recordatorios activados');
+    else if (p === 'unsupported') toast('Este dispositivo no soporta notificaciones');
+    else toast('Permiso denegado. Actívalo en la configuración del sistema.');
+  }
+  await notifications.refresh();
+  render();
+}
+
+export default {
+  title: 'Ajustes',
+  nav: 'mas',
+  back: '#/mas',
+  fab: null,
+  render(el) {
+    const st = store.state.settings;
+    const native = isNative();
+    const notifHelp = native
+      ? 'Los avisos se programan en el teléfono a las 9:00 a. m. y llegan aunque la app esté cerrada.'
+      : 'En el navegador los avisos solo llegan mientras la app está abierta.';
+
+    el.innerHTML = `
+      <div class="card">
+        <h3>Apariencia</h3>
+        <div class="setting-row"><div class="row-main"><b>Tema</b></div>
+          <div class="seg" id="tema">${TEMAS.map(([v, l]) => `<button data-v="${v}" class="${st.tema === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="setting-row"><div class="row-main"><b>Moneda</b></div>
+          <select id="moneda">${MONEDAS.map(([v, l]) => `<option value="${v}" ${st.moneda === v ? 'selected' : ''}>${v} · ${l}</option>`).join('')}</select></div>
+      </div>
+
+      <div class="card">
+        <h3>Notificaciones</h3>
+        <div class="setting-row"><div class="row-main"><b>Recordatorios de cobros</b><small id="perm-txt">Comprobando permiso…</small></div>
+          <label class="switch"><input type="checkbox" id="notif" ${st.notificaciones ? 'checked' : ''}><span></span></label></div>
+        <div class="setting-row"><div class="row-main"><small>${notifHelp}</small></div>
+          <button class="btn sm ghost" id="test-notif">Probar</button></div>
+      </div>
+
+      <div class="card">
+        <h3>Categorías</h3>
+        <p class="muted" style="font-size:12.5px;margin-bottom:6px">Gastos</p>
+        <div class="cat-chips">${categoryChips('gasto')}</div>
+        <p class="muted" style="font-size:12.5px;margin-bottom:6px">Ingresos</p>
+        <div class="cat-chips">${categoryChips('ingreso')}</div>
+        <form class="inline-form" id="f-cat">
+          <input name="icono" maxlength="4" placeholder="🙂" value="🏷️" aria-label="Emoji">
+          <input name="nombre" maxlength="24" placeholder="Nueva categoría" aria-label="Nombre">
+          <select name="tipo" aria-label="Tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+          <button class="btn sm primary" type="submit">Agregar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Datos</h3>
+        ${native ? '' : '<div class="setting-row"><div class="row-main"><b>Exportar</b><small>Descarga tus datos en JSON</small></div><button class="btn sm ghost" id="export">Exportar</button></div>'}
+        <div class="setting-row"><div class="row-main"><b>Restablecer demo</b><small>Vuelve a cargar los datos de ejemplo</small></div><button class="btn sm ghost" id="reset">Restablecer</button></div>
+        <div class="setting-row"><div class="row-main"><b>Empezar desde cero</b><small>Borra movimientos, metas y programados</small></div><button class="btn sm danger" id="clear">Borrar</button></div>
+      </div>`;
+
+    notifications.permission().then((p) => {
+      const txt = el.querySelector('#perm-txt');
+      if (txt) txt.textContent = PERM_TEXT[p] || p;
+      const sw = el.querySelector('#notif');
+      if (sw && p !== 'granted') sw.checked = false;
+    });
+
+    el.querySelector('#tema').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-v]');
+      if (!b) return;
+      st.tema = b.dataset.v;
+      save();
+      applyTheme();
+      render();
+    });
+    el.querySelector('#moneda').addEventListener('change', (e) => {
+      st.moneda = e.target.value;
+      save();
+      toast(`Moneda: ${st.moneda}`);
+      notifications.refresh();
+      render();
+    });
+    el.querySelector('#notif').addEventListener('change', (e) => onToggleNotifications(e.target.checked));
+    el.querySelector('#test-notif').addEventListener('click', async () => { await notifications.test(); render(); });
+
+    el.querySelectorAll('[data-delcat]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.delcat;
+      const { transactions, scheduled } = store.state;
+      if (transactions.some((t) => t.categoriaId === id) || scheduled.some((s) => s.categoriaId === id)) {
+        toast('Esta categoría está en uso y no se puede eliminar');
+        return;
+      }
+      remove('categories', id);
+      toast('Categoría eliminada');
+      render();
+    }));
+    el.querySelector('#f-cat').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const nombre = f.nombre.value.trim();
+      if (!nombre) return toast('Escribe un nombre para la categoría');
+      const color = COLORES[store.state.categories.length % COLORES.length];
+      upsert('categories', { nombre, icono: f.icono.value.trim() || '🏷️', tipo: f.tipo.value, color });
+      toast('Categoría agregada');
+      render();
+    });
+
+    el.querySelector('#export')?.addEventListener('click', exportJSON);
+    el.querySelector('#reset').addEventListener('click', () => confirmSheet('¿Restablecer los datos de ejemplo? Se perderán tus cambios.', () => {
+      reset();
+      applyTheme();
+      toast('Datos de ejemplo restablecidos');
+      notifications.refresh();
+      render();
+    }, 'Restablecer'));
+    el.querySelector('#clear').addEventListener('click', () => confirmSheet('¿Borrar todos los movimientos, cuentas, metas y programados?', () => {
+      clearAll();
+      resetTxFilter();
+      toast('Datos borrados');
+      notifications.refresh();
+      render();
+    }, 'Borrar todo'));
+  },
+};
