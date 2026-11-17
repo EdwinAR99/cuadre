@@ -57,6 +57,26 @@ Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso a
 
 > Cada vez que cambies código, vuelve a ejecutar `npm run android:apk` y luego `npm run android:install`. Los datos guardados se conservan.
 
+## Respaldo de tus datos
+
+Los datos viven solo en el teléfono. Haz un respaldo de vez en cuando y siempre antes de instalar una versión nueva.
+
+- **Exportar:** Más → Ajustes → Datos → **Exportar respaldo**. En Android se abre el menú Compartir: guarda el archivo `cuadre-AAAA-MM-DD.json` en Drive o envíatelo por WhatsApp o correo. En el navegador se descarga.
+- **Restaurar:** Más → Ajustes → Datos → **Restaurar respaldo** → elige el archivo. Verás la fecha del respaldo y cuántas cuentas, movimientos, programados y metas trae. Al confirmar, **reemplaza** todos tus datos actuales; no los mezcla. También acepta los archivos `gestor-gastos-….json` exportados antes desde el navegador.
+- **Deshacer:** antes de restaurar, la app guarda una copia de lo que tenías. Si te equivocaste de archivo, usa **Deshacer restauración** en la misma sección. Solo se guarda la copia de la última restauración.
+
+Guarda el respaldo **fuera del teléfono**: si pierdes o cambias el teléfono, es la única copia.
+
+### Para que las actualizaciones no borren los datos
+
+Una versión nueva conserva los datos solo si se instala encima de la anterior, con `npm run android:install`, sin desinstalar. Para eso deben mantenerse estas tres cosas:
+
+- **La firma:** el APK de depuración se firma con `%USERPROFILE%\.android\debug.keystore`. Guarda una copia de ese archivo; si se pierde (formatear, cambiar de computador), Android rechaza la actualización y toca desinstalar.
+- **El `appId`** de `capacitor.config.json` (`com.demo.gestorgastos`): si cambia, Android la instala como otra app, con datos vacíos.
+- **La clave de almacenamiento** en `src/data/storage.js` (`gestor-gastos-demo-v1`).
+
+El nombre visible de la app sí se puede cambiar sin riesgo.
+
 ## Arquitectura
 
 ```
@@ -69,7 +89,8 @@ src/
     theme.js                tema claro/oscuro/sistema
   data/                     modelo y lógica de negocio (sin DOM, con pruebas)
     store.js                estado, persistencia, CRUD
-    storage.js              adaptador de almacenamiento (localStorage)
+    storage.js              adaptador de almacenamiento (localStorage) y copia para deshacer
+    backup.js               formato del archivo de respaldo: armar, validar, resumir
     finance.js              saldos, totales, agrupación por periodo
     scheduled.js            programados: avanzar, pagar, proyectar, alertas
     goals.js                metas: aportes y progreso
@@ -78,6 +99,7 @@ src/
     platform.js             ¿web o nativo?
     native-shell.js         botón atrás, barra de estado, splash, resume
     notifications/          API común; web.js (navegador) / native.js (Android)
+    backup-file.js          entrega del respaldo: Compartir (Android) o descarga (web)
   ui/                       componentes reutilizables
     sheet.js  rows.js  charts.js  period-bar.js  form-controls.js  bell.js  actions.js
   features/<funcionalidad>/ vista (view.js) y formularios de cada sección
@@ -95,6 +117,6 @@ Los botones con `data-action="..."` se resuelven en `ui/actions.js`.
 
 ## Notas
 
-- Los datos se guardan en el almacenamiento local del dispositivo; el WebView de Android los conserva.
-- Para cambiar el identificador de la app, edita `appId` en `capacitor.config.json` antes de publicarla.
+- Los datos se guardan en el almacenamiento local del dispositivo; el WebView de Android los conserva. Ver [Respaldo de tus datos](#respaldo-de-tus-datos).
+- No cambies `appId` en `capacitor.config.json`: la app ya instalada perdería el acceso a sus datos (ver arriba).
 - El APK de depuración sirve para instalarlo en tu teléfono. Para Google Play hace falta un *release* firmado (Android Studio → Build → Generate Signed App Bundle).

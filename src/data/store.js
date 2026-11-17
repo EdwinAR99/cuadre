@@ -1,5 +1,5 @@
 /** Estado de la app: carga, guardado y CRUD genérico de colecciones. */
-import { readState, writeState } from './storage.js';
+import { readState, writeState, readSnapshot, writeSnapshot, clearSnapshot } from './storage.js';
 import { CATEGORIAS } from './constants.js';
 import { createSeed } from './seed.js';
 import { uid } from '../utils/dom.js';
@@ -24,6 +24,38 @@ export function load() {
 }
 
 export const save = () => writeState(store.state);
+
+/**
+ * Reemplaza todos los datos por los de un respaldo, guardando antes una copia para deshacer.
+ * Devuelve { ok: true } o { ok: false, error: 'copia' | 'guardar' }; si falla, los datos no cambian.
+ */
+export function restoreFrom(datos) {
+  if (!writeSnapshot(store.state)) return { ok: false, error: 'copia' };
+  const prev = store.state;
+  store.state = migrate(structuredClone(datos));
+  if (!save()) {
+    store.state = prev;
+    clearSnapshot();
+    return { ok: false, error: 'guardar' };
+  }
+  return { ok: true };
+}
+
+/** Vuelve a los datos que había antes de la última restauración. Devuelve true si lo logró. */
+export function undoRestore() {
+  const snap = readSnapshot();
+  if (!snap) return false;
+  const prev = store.state;
+  store.state = migrate(snap);
+  if (!save()) {
+    store.state = prev;
+    return false;
+  }
+  clearSnapshot();
+  return true;
+}
+
+export const hasRestoreSnapshot = () => readSnapshot() !== null;
 
 export function reset() {
   store.state = migrate(createSeed());

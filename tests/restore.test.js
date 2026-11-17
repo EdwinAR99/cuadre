@@ -1,0 +1,105 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { store, save, restoreFrom, undoRestore, hasRestoreSnapshot, upsert } from '../src/data/store.js';
+import { loadEmpty, loadSeed } from './helpers.js';
+
+const KEY = 'gestor-gastos-demo-v1';
+const SNAPSHOT_KEY = `${KEY}:antes-de-restaurar`;
+
+/** localStorage en memoria; `failOn` hace que setItem lance error de cuota para esa clave. */
+function mockStorage() {
+  const data = new Map();
+  return {
+    data,
+    failOn: null,
+    getItem(k) { return data.has(k) ? data.get(k) : null; },
+    setItem(k, v) {
+      if (this.failOn === k) throw new Error('QuotaExceededError');
+      data.set(k, String(v));
+    },
+    removeItem(k) { data.delete(k); },
+  };
+}
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let ls;
+
+/** Datos de ejemplo como respaldo, sin alterar el estado actual (loadSeed reemplaza store.state). */
+function seedBackup() {
+  const actual = store.state;
+  const respaldo = clone(loadSeed());
+  store.state = actual;
+  return respaldo;
+}
+
+beforeEach(() => {
+  ls = mockStorage();
+  globalThis.localStorage = ls;
+  loadEmpty();
+  upsert('transactions', { tipo: 'gasto', monto: 1234, cuentaId: 'a1', fecha: '2026-11-01', nota: 'actual' });
+  save();
+});
+
+afterEach(() => {
+  delete globalThis.localStorage;
+});
+
+describe('restoreFrom', () => {
+  it('reemplaza el estado, lo guarda y crea la copia previa', () => {
+    const antes = clone(store.state);
+    const respaldo = seedBackup();
+
+    expect(hasRestoreSnapshot()).toBe(false);
+    expect(restoreFrom(respaldo)).toEqual({ ok: true });
+
+    expect(store.state.transactions).toHaveLength(respaldo.transactions.length);
+    expect(JSON.parse(ls.getItem(KEY)).transactions).toHaveLength(respaldo.transactions.length);
+    expect(JSON.parse(ls.getItem(SNAPSHOT_KEY))).toEqual(antes);
+    expect(hasRestoreSnapshot()).toBe(true);
+  });
+
+  it('no mezcla: los datos que no están en el respaldo desaparecen', () => {
+    restoreFrom({ accounts: [], transactions: [] });
+    expect(store.state.transactions).toEqual([]);
+    expect(store.state.goals).toEqual([]); // completado por migrate
+  });
+
+  it('si la copia no se puede escribir, informa el error y no toca nada', () => {
+    const antes = clone(store.state);
+    const guardado = ls.getItem(KEY);
+    ls.failOn = SNAPSHOT_KEY;
+
+    expect(restoreFrom({ accounts: [], transactions: [] })).toEqual({ ok: false, error: 'copia' });
+    expect(store.state).toEqual(antes);
+    expect(ls.getItem(KEY)).toBe(guardado);
+    expect(hasRestoreSnapshot()).toBe(false);
+  });
+
+  it('si el guardado principal falla, vuelve al estado anterior y no deja copia', () => {
+    const antes = clone(store.state);
+    const guardado = ls.getItem(KEY);
+    ls.failOn = KEY;
+
+    expect(restoreFrom({ accounts: [], transactions: [] })).toEqual({ ok: false, error: 'guardar' });
+    expect(store.state).toEqual(antes);
+    expect(ls.getItem(KEY)).toBe(guardado);
+    expect(hasRestoreSnapshot()).toBe(false);
+  });
+});
+
+describe('undoRestore', () => {
+  it('devuelve el estado exacto anterior y borra la copia', () => {
+    const antes = clone(store.state);
+    restoreFrom(seedBackup());
+
+    expect(undoRestore()).toBe(true);
+    expect(store.state).toEqual(antes);
+    expect(JSON.parse(ls.getItem(KEY))).toEqual(antes);
+    expect(hasRestoreSnapshot()).toBe(false);
+  });
+
+  it('sin copia no hace nada', () => {
+    const antes = clone(store.state);
+    expect(undoRestore()).toBe(false);
+    expect(store.state).toEqual(antes);
+  });
+});

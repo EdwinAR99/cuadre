@@ -263,6 +263,10 @@
 .switch input:checked + span::after { transform: translateX(20px); }
 
 .confirm-msg { font-size: 15px; color: var(--text-2); margin-bottom: 18px; }
+.backup-summary { list-style: none; margin: 0 0 14px; padding: 4px 12px; border-radius: 12px; background: var(--surface-2); }
+.backup-summary li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; }
+.backup-summary li + li { border-top: 1px solid var(--border); }
+.backup-summary span { color: var(--text-3); }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .setting-row + .setting-row { border-top: 1px solid var(--border); }
 .setting-row .row-main small { white-space: normal; }
