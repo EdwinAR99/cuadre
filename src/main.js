@@ -1,4 +1,7 @@
-/** Punto de entrada: carga datos, registra vistas y arranca servicios. */
+/**
+ * Punto de entrada: carga datos, registra vistas y arranca servicios.
+ * Si los datos guardados no se pueden cargar, muestra la pantalla de recuperación.
+ */
 import './styles/index.css';
 
 import { load } from './data/store.js';
@@ -9,6 +12,7 @@ import { initActions } from './ui/actions.js';
 import { initNativeShell } from './services/native-shell.js';
 import * as notifications from './services/notifications/index.js';
 import { openTransactionForm } from './features/transactions/form.js';
+import { renderRecovery } from './features/recovery/view.js';
 
 import dashboard from './features/dashboard/view.js';
 import transactions from './features/transactions/view.js';
@@ -33,11 +37,18 @@ registerViews({
 });
 setDefaultFab(() => openTransactionForm());
 
-load();
-applyTheme();
-initActions();
-$('#fab').addEventListener('click', runFab);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
-startRouter();
-initNativeShell();
-notifications.init();
+const carga = load();
+if (carga.ok) {
+  applyTheme();
+  initActions();
+  $('#fab').addEventListener('click', runFab);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  startRouter();
+  initNativeShell();
+  notifications.init();
+} else {
+  // Modo recuperación: sin router ni notificaciones, porque dependen de los datos.
+  $('#app').classList.add('recovery');
+  renderRecovery(carga);
+  initNativeShell({ recovery: true });
+}

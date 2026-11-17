@@ -1,38 +1,105 @@
 /** Estado de la app: carga, guardado y CRUD genérico de colecciones. */
-import { readState, writeState, readSnapshot, writeSnapshot, clearSnapshot } from './storage.js';
-import { CATEGORIAS } from './constants.js';
+import {
+  readRaw, writeState, readSnapshot, writeSnapshot, clearSnapshot, writePreMigration, writeUnreadable,
+} from './storage.js';
+import {
+  upgrade, validStructure, schemaVersionOf, SchemaVersionError, MIGRATIONS,
+} from './schema.js';
 import { createSeed } from './seed.js';
 import { uid } from '../utils/dom.js';
 
 export const store = { state: null };
 
-export function migrate(s) {
-  s.accounts ||= [];
-  s.categories ||= CATEGORIAS.map((c) => ({ ...c }));
-  s.transactions ||= [];
-  s.scheduled ||= [];
-  s.goals ||= [];
-  s.settings = { moneda: 'COP', tema: 'sistema', notificaciones: false, ...s.settings };
-  s.notified ||= {};
-  return s;
+/** Lleva unos datos a la versión de esquema actual. Lanza SchemaVersionError si son más nuevos. */
+export const migrate = (s) => upgrade(s);
+
+/** Datos de una instalación nueva: una cuenta "Efectivo" con saldo 0, categorías y ajustes por defecto. */
+export function createEmpty() {
+  return migrate({
+    accounts: [{ id: uid(), nombre: 'Efectivo', tipo: 'efectivo', saldoInicial: 0, color: '#d97706' }],
+    transactions: [],
+  });
 }
 
-export function load() {
-  const saved = readState();
-  store.state = migrate(saved || createSeed());
-  if (!saved) save();
+/**
+ * Carga los datos guardados. Nunca escribe sobre datos que no pudo leer.
+ * Devuelve { ok: true } o { ok: false, motivo, raw? } con
+ * motivo: 'acceso' | 'json' | 'estructura' | 'version' | 'migracion'; en ese caso store.state queda en null.
+ * `migrations` solo se pasa en pruebas.
+ */
+export function load({ migrations = MIGRATIONS } = {}) {
+  store.state = null;
+  const leido = readRaw();
+  if (leido.estado === 'error') return { ok: false, motivo: 'acceso' };
+  if (leido.estado === 'ausente') {
+    store.state = createEmpty();
+    save();
+    return { ok: true };
+  }
+
+  const { raw } = leido;
+  let datos;
+  try {
+    datos = JSON.parse(raw);
+  } catch {
+    return { ok: false, motivo: 'json', raw };
+  }
+  if (!validStructure(datos)) return { ok: false, motivo: 'estructura', raw };
+
+  const desde = schemaVersionOf(datos);
+  let state;
+  try {
+    state = upgrade(datos, migrations);
+  } catch (e) {
+    return { ok: false, motivo: e instanceof SchemaVersionError ? 'version' : 'migracion', raw };
+  }
+  store.state = state;
+
+  // Si la copia previa a migrar no se puede escribir, se usa en memoria y se reintenta en el próximo inicio.
+  if (desde < migrations.length && writePreMigration(raw)) save();
+  return { ok: true };
+}
+
+/**
+ * Reemplaza datos ilegibles (modo recuperación) por `nuevoEstado`, guardando antes el texto
+ * original en la clave `:ilegible`. Si esa copia no se puede escribir, no escribe nada.
+ * Devuelve { ok: true } o { ok: false, error: 'copia' | 'migracion' | 'guardar' }.
+ */
+export function replaceUnreadable(nuevoEstado) {
+  let next;
+  try {
+    next = migrate(structuredClone(nuevoEstado));
+  } catch {
+    return { ok: false, error: 'migracion' };
+  }
+  const leido = readRaw();
+  if (leido.estado === 'error') return { ok: false, error: 'copia' };
+  if (leido.estado === 'ok' && !writeUnreadable(leido.raw)) return { ok: false, error: 'copia' };
+  store.state = next;
+  if (!save()) {
+    store.state = null;
+    return { ok: false, error: 'guardar' };
+  }
+  return { ok: true };
 }
 
 export const save = () => writeState(store.state);
 
 /**
  * Reemplaza todos los datos por los de un respaldo, guardando antes una copia para deshacer.
- * Devuelve { ok: true } o { ok: false, error: 'copia' | 'guardar' }; si falla, los datos no cambian.
+ * Devuelve { ok: true } o { ok: false, error: 'migracion' | 'copia' | 'guardar' };
+ * si falla, los datos no cambian.
  */
 export function restoreFrom(datos) {
+  let next;
+  try {
+    next = migrate(structuredClone(datos));
+  } catch {
+    return { ok: false, error: 'migracion' };
+  }
   if (!writeSnapshot(store.state)) return { ok: false, error: 'copia' };
   const prev = store.state;
-  store.state = migrate(structuredClone(datos));
+  store.state = next;
   if (!save()) {
     store.state = prev;
     clearSnapshot();
@@ -64,11 +131,7 @@ export function reset() {
 
 export function clearAll() {
   const { categories, settings } = store.state;
-  store.state = migrate({
-    accounts: [{ id: uid(), nombre: 'Efectivo', tipo: 'efectivo', saldoInicial: 0, color: '#d97706' }],
-    categories,
-    settings,
-  });
+  store.state = migrate({ ...createEmpty(), categories, settings });
   save();
 }
 

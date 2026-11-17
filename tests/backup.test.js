@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildBackup, parseBackup, backupFileName, BACKUP_FORMAT, BACKUP_VERSION } from '../src/data/backup.js';
 import { createSeed } from '../src/data/seed.js';
+import { SCHEMA_VERSION } from '../src/data/schema.js';
 import { loadSeed, REF } from './helpers.js';
 
 const NOW = new Date(2026, 10, 17, 10, 30);
@@ -54,6 +55,14 @@ describe('parseBackup: rechazos', () => {
   it('versión de formato más nueva que la conocida', () => {
     const b = { ...valid(), version: BACKUP_VERSION + 1 };
     expect(parseBackup(JSON.stringify(b))).toEqual({ ok: false, error: 'version' });
+  });
+
+  it('datos con una versión de esquema más nueva que la de la app', () => {
+    const conVersion = (v) => JSON.stringify({ ...valid(), datos: { accounts: [], transactions: [], schemaVersion: v } });
+    expect(parseBackup(conVersion(SCHEMA_VERSION + 1))).toEqual({ ok: false, error: 'version' });
+    expect(parseBackup(conVersion(SCHEMA_VERSION)).ok).toBe(true);
+    expect(parseBackup(conVersion(0)).ok).toBe(true);
+    expect(parseBackup(conVersion('1'))).toEqual({ ok: false, error: 'estructura' });
   });
 
   it('colecciones que no son arreglos', () => {

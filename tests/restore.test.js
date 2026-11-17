@@ -63,6 +63,24 @@ describe('restoreFrom', () => {
     expect(store.state.goals).toEqual([]); // completado por migrate
   });
 
+  it('un respaldo sin versión de esquema se restaura y guarda con schemaVersion 1', () => {
+    const respaldo = seedBackup();
+    delete respaldo.schemaVersion;
+    expect(restoreFrom(respaldo)).toEqual({ ok: true });
+    expect(store.state.schemaVersion).toBe(1);
+    expect(JSON.parse(ls.getItem(KEY)).schemaVersion).toBe(1);
+  });
+
+  it('si la migración falla, informa el error y no toca nada', () => {
+    const antes = clone(store.state);
+    const guardado = ls.getItem(KEY);
+
+    expect(restoreFrom({ accounts: [], transactions: [], schemaVersion: 99 })).toEqual({ ok: false, error: 'migracion' });
+    expect(store.state).toEqual(antes);
+    expect(ls.getItem(KEY)).toBe(guardado);
+    expect(hasRestoreSnapshot()).toBe(false);
+  });
+
   it('si la copia no se puede escribir, informa el error y no toca nada', () => {
     const antes = clone(store.state);
     const guardado = ls.getItem(KEY);

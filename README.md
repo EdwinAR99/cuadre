@@ -52,6 +52,8 @@ También puedes usar `npm run android:open` y pulsar ▶ Run en Android Studio.
 
 ### 4. Primer uso en el teléfono
 
+Una instalación nueva arranca **vacía**: una cuenta "Efectivo" con saldo 0, sin movimientos, programados ni metas, con las categorías por defecto. Si ya tienes un respaldo, restáuralo desde **Más → Ajustes → Datos**. Para ver la app con datos de ejemplo, usa **Restablecer demo** en esa misma sección.
+
 Ve a **Más → Ajustes → Notificaciones**, activa "Recordatorios de cobros" y acepta el permiso.
 Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso antes del vencimiento y el mismo día del vencimiento. Llegan aunque la app esté cerrada y se restauran si reinicias el teléfono.
 
@@ -65,6 +67,8 @@ Los datos viven solo en el teléfono. Haz un respaldo de vez en cuando y siempre
 - **Restaurar:** Más → Ajustes → Datos → **Restaurar respaldo** → elige el archivo. Verás la fecha del respaldo y cuántas cuentas, movimientos, programados y metas trae. Al confirmar, **reemplaza** todos tus datos actuales; no los mezcla. También acepta los archivos `gestor-gastos-….json` exportados antes desde el navegador.
 - **Deshacer:** antes de restaurar, la app guarda una copia de lo que tenías. Si te equivocaste de archivo, usa **Deshacer restauración** en la misma sección. Solo se guarda la copia de la última restauración.
 
+Al restaurar, los respaldos de versiones anteriores se convierten al formato actual. Un respaldo hecho con una versión **más nueva** de la app se rechaza: actualiza la app primero.
+
 Guarda el respaldo **fuera del teléfono**: si pierdes o cambias el teléfono, es la única copia.
 
 ### Para que las actualizaciones no borren los datos
@@ -77,19 +81,31 @@ Una versión nueva conserva los datos solo si se instala encima de la anterior, 
 
 El nombre visible de la app sí se puede cambiar sin riesgo.
 
+### Si la app no puede abrir tus datos
+
+Si al iniciar los datos guardados están dañados, son de una versión más nueva de la app (por ejemplo, tras instalar un APK anterior) o no se pueden convertir al formato actual, la app muestra la pantalla **Recuperar datos** en lugar de abrirse. En esa pantalla no se modifica nada hasta que elijas una opción:
+
+- **Restaurar respaldo:** reemplaza los datos ilegibles por los de un archivo de respaldo.
+- **Exportar datos originales:** guarda el texto tal como estaba (`cuadre-datos-originales-AAAA-MM-DD.json`, o `.txt` si no es JSON), por el mismo medio que los respaldos.
+- **Empezar de cero:** abre la app vacía, después de confirmar.
+- **Reintentar:** solo aparece si no se pudo acceder al almacenamiento; vuelve a cargar la app.
+
+Al restaurar o empezar de cero, el texto original se guarda antes aparte en el dispositivo (clave `:ilegible`, ver [Arquitectura](#arquitectura)).
+
 ## Arquitectura
 
 ```
 index.html                  estructura base de la app (topbar, vista, tabbar, sheet, toast)
 src/
-  main.js                   arranque: registra vistas, carga datos, inicia servicios
+  main.js                   arranque: registra vistas, carga datos, inicia servicios o la recuperación
   core/                     infraestructura de la app
     router.js               rutas por hash (#/vista), render, botón +
     ui-state.js             estado efímero de la UI (periodo, filtros, calendario)
     theme.js                tema claro/oscuro/sistema
   data/                     modelo y lógica de negocio (sin DOM, con pruebas)
-    store.js                estado, persistencia, CRUD
-    storage.js              adaptador de almacenamiento (localStorage) y copia para deshacer
+    store.js                estado, carga segura, persistencia, CRUD
+    storage.js              adaptador de almacenamiento (localStorage) y claves auxiliares
+    schema.js               versión de esquema, validación de estructura y migraciones
     backup.js               formato del archivo de respaldo: armar, validar, resumir
     finance.js              saldos, totales, agrupación por periodo
     scheduled.js            programados: avanzar, pagar, proyectar, alertas
@@ -102,8 +118,9 @@ src/
     backup-file.js          entrega del respaldo: Compartir (Android) o descarga (web)
   ui/                       componentes reutilizables
     sheet.js  rows.js  charts.js  period-bar.js  form-controls.js  bell.js  actions.js
+    restore-picker.js       elegir un respaldo y confirmar (Ajustes y recuperación)
   features/<funcionalidad>/ vista (view.js) y formularios de cada sección
-    dashboard  transactions  calendar  reports  goals  accounts  scheduled  settings
+    dashboard  transactions  calendar  reports  goals  accounts  scheduled  settings  recovery
   styles/                   tokens · base · layout · components · features
 public/                     icono, manifest y service worker (PWA)
 scripts/make-icons.mjs      genera las imágenes de resources/
@@ -114,6 +131,17 @@ tests/                      pruebas unitarias
 **Reglas de dependencias.** `data/` no conoce el DOM. `ui/` y `features/` usan `data/` y `core/`. `services/` aísla todo lo específico de la plataforma.
 Las vistas exportan `{ title, nav, back?, fab?, render(el) }` y se registran en `main.js`.
 Los botones con `data-action="..."` se resuelven en `ui/actions.js`.
+
+**Datos guardados.** Todo vive en `localStorage`, bajo la clave `gestor-gastos-demo-v1` y tres claves auxiliares derivadas de ella. De cada auxiliar solo se guarda la copia más reciente:
+
+| Clave | Contenido |
+|---|---|
+| `gestor-gastos-demo-v1` | los datos de la app, con `schemaVersion` |
+| `…:antes-de-restaurar` | datos previos a la última restauración (para **Deshacer restauración**) |
+| `…:antes-de-migrar` | texto guardado antes de la última migración de esquema |
+| `…:ilegible` | texto ilegible reemplazado desde la pantalla de recuperación |
+
+**Carga y migraciones.** `load()` en `store.js` lee el texto guardado y lo valida y migra con `schema.js`. Si no puede (JSON dañado, estructura inválida, esquema más nuevo, migración fallida o almacenamiento inaccesible), no escribe nada y `main.js` muestra la pantalla de recuperación sin iniciar el router ni las notificaciones. Para cambiar el formato de los datos, agrega un paso al final de `MIGRATIONS` en `schema.js` (el paso `n` lleva de la versión `n` a la `n + 1`) y su prueba en `tests/schema.test.js`. Antes de guardar datos migrados se escribe la copia `:antes-de-migrar`; si esa copia falla, los datos migrados solo se usan en memoria.
 
 ## Notas
 

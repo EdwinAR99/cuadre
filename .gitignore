@@ -15,3 +15,4 @@ android/.idea/
 *.jks
 
 openspec/
+.vscode/

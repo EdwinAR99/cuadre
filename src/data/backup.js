@@ -3,28 +3,16 @@
  * Sin dependencias de plataforma, para poder probarlo en Node.
  */
 import { iso } from '../utils/date.js';
+import { validStructure, isObject, schemaVersionOf, SCHEMA_VERSION } from './schema.js';
 
 export const BACKUP_FORMAT = 'cuadre-respaldo';
 export const BACKUP_VERSION = 1;
-
-const ARRAYS = ['accounts', 'categories', 'transactions', 'scheduled', 'goals'];
-const OBJECTS = ['settings', 'notified'];
-
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export function buildBackup(state, now = new Date()) {
   return { formato: BACKUP_FORMAT, version: BACKUP_VERSION, creado: now.toISOString(), datos: state };
 }
 
 export const backupFileName = (date = new Date()) => `cuadre-${iso(date)}.json`;
-
-/** Estructura mínima: cuentas y movimientos como arreglos; el resto, si viene, con su tipo correcto. */
-function validStructure(d) {
-  if (!isObject(d) || !Array.isArray(d.accounts) || !Array.isArray(d.transactions)) return false;
-  if (ARRAYS.some((k) => k in d && !Array.isArray(d[k]))) return false;
-  if (OBJECTS.some((k) => k in d && !isObject(d[k]))) return false;
-  return true;
-}
 
 export function summarize(datos) {
   return {
@@ -65,5 +53,7 @@ export function parseBackup(text) {
   }
 
   if (!validStructure(datos)) return { ok: false, error: 'estructura' };
+  // Datos guardados por una versión de la app con un esquema más nuevo.
+  if (schemaVersionOf(datos) > SCHEMA_VERSION) return { ok: false, error: 'version' };
   return { ok: true, datos, creado, resumen: summarize(datos) };
 }

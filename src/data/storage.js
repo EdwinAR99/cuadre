@@ -6,6 +6,34 @@
  */
 const KEY = 'gestor-gastos-demo-v1';
 const SNAPSHOT_KEY = `${KEY}:antes-de-restaurar`;
+const PRE_MIGRATION_KEY = `${KEY}:antes-de-migrar`;
+const UNREADABLE_KEY = `${KEY}:ilegible`;
+
+/**
+ * Lee el texto sin parsear de una clave. Distingue:
+ * { estado: 'ausente' } | { estado: 'ok', raw } | { estado: 'error' } (sin localStorage o lanzó error).
+ */
+function readText(key) {
+  try {
+    const ls = globalThis.localStorage;
+    if (!ls) return { estado: 'error' };
+    const raw = ls.getItem(key);
+    return raw === null ? { estado: 'ausente' } : { estado: 'ok', raw };
+  } catch {
+    return { estado: 'error' };
+  }
+}
+
+/** Escribe texto tal cual. Devuelve true si se escribió. */
+function writeText(key, text) {
+  try {
+    if (!globalThis.localStorage) return false;
+    globalThis.localStorage.setItem(key, text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function read(key) {
   try {
@@ -27,8 +55,17 @@ function write(key, value) {
   }
 }
 
-export const readState = () => read(KEY);
+/** Texto guardado de los datos, sin parsear; ver readText. */
+export const readRaw = () => readText(KEY);
 export const writeState = (state) => write(KEY, state);
+
+/** Texto guardado justo antes de la última migración de esquema. */
+export const readPreMigration = () => readText(PRE_MIGRATION_KEY);
+export const writePreMigration = (raw) => writeText(PRE_MIGRATION_KEY, raw);
+
+/** Texto ilegible que se reemplazó desde la pantalla de recuperación. */
+export const readUnreadable = () => readText(UNREADABLE_KEY);
+export const writeUnreadable = (raw) => writeText(UNREADABLE_KEY, raw);
 
 /** Copia de los datos tomada justo antes de restaurar un respaldo (para deshacer). */
 export const readSnapshot = () => read(SNAPSHOT_KEY);

@@ -96,3 +96,12 @@
 .tiny { font-size: 9.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .cal-legend { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--text-2); margin: 12px 0 4px; }
 .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ===== Recuperación de datos ===== */
+#app.recovery .tabbar,
+#app.recovery .fab,
+#app.recovery #btn-bell { display: none; }
+#app.recovery #view { padding-bottom: 32px; }
+.recovery-card { text-align: center; }
+.recovery-icon { display: block; font-size: 34px; margin-bottom: 6px; }
+.recovery-msg { font-size: 14.5px; color: var(--text-2); margin-top: 6px; }

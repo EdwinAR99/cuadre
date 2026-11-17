@@ -18,19 +18,20 @@ async function updateStatusBar(dark) {
   } catch { /* algunas versiones de Android ignoran el color (edge-to-edge) */ }
 }
 
-export async function initNativeShell() {
+/** `recovery`: pantalla de recuperación, sin rutas ni notificaciones (no hay datos cargados). */
+export async function initNativeShell({ recovery = false } = {}) {
   if (!isNative()) return;
 
   App.addListener('backButton', () => {
     if (isSheetOpen()) closeSheet();
-    else if (!isHome()) {
+    else if (!recovery && !isHome()) {
       if (history.length > 1) history.back();
       else navigate('inicio');
     } else App.exitApp();
   });
 
   // Al volver a la app: registrar cobros vencidos y reprogramar avisos.
-  App.addListener('resume', () => notifications.refresh());
+  if (!recovery) App.addListener('resume', () => notifications.refresh());
 
   onThemeChange(updateStatusBar);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => updateStatusBar(isDark()));
