@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { store, find } from '../src/data/store.js';
-import { advance, pay, occurrences, monthly, dueAlerts, processAutoPay, pendingUntil } from '../src/data/scheduled.js';
+import { advance, retreat, pay, occurrences, monthly, dueAlerts, processAutoPay, pendingUntil, removeTransaction } from '../src/data/scheduled.js';
 import { loadEmpty } from './helpers.js';
 
 const base = { cuentaId: 'a1', categoriaId: 'c-subs', tipo: 'gasto', activo: true, autoRegistrar: false, diasAviso: 2 };
@@ -12,6 +12,12 @@ describe('advance', () => {
     expect(advance('2026-11-15', 'mensual')).toBe('2026-12-15');
     expect(advance('2026-11-15', 'trimestral')).toBe('2027-02-15');
     expect(advance('2026-11-15', 'anual')).toBe('2027-11-15');
+  });
+
+  it('retreat invierte advance en todas las frecuencias', () => {
+    for (const f of ['semanal', 'quincenal', 'mensual', 'trimestral', 'anual']) {
+      expect(retreat(advance('2026-11-15', f), f)).toBe('2026-11-15');
+    }
   });
 });
 
@@ -26,7 +32,7 @@ describe('programados', () => {
 
   it('pagar crea el movimiento y adelanta la fecha', () => {
     const t = pay('s1', '2026-11-15');
-    expect(t).toMatchObject({ tipo: 'gasto', monto: 30, fecha: '2026-11-15', programadoId: 's1' });
+    expect(t).toMatchObject({ tipo: 'gasto', monto: 30, fecha: '2026-11-15', programadoId: 's1', cubre: '2026-11-16' });
     expect(find('scheduled', 's1').proximaFecha).toBe('2026-12-16');
   });
 
@@ -97,5 +103,70 @@ describe('programados', () => {
     processAutoPay('2026-11-15');
     expect(store.state.transactions[0]).toMatchObject({ monto: 5000, cuentaId: 'a1' });
     expect(find('scheduled', 's3').monto).toBe(5000);
+  });
+});
+
+describe('borrar el movimiento de un pago', () => {
+  const arriendo = { ...base, id: 'arr', nombre: 'Arriendo', monto: 1000, frecuencia: 'mensual', proximaFecha: '2026-12-05' };
+  beforeEach(() => loadEmpty({ scheduled: [{ ...arriendo }] }));
+  const prox = () => find('scheduled', 'arr').proximaFecha;
+
+  it('borrar el último pago devuelve la fecha y pagar otra vez avanza un solo periodo', () => {
+    const t = pay('arr', '2026-12-08');
+    expect(prox()).toBe('2027-01-05');
+    const r = removeTransaction(t.id);
+    expect(r.deshecho?.id).toBe('arr');
+    expect(prox()).toBe('2026-12-05');
+    expect(store.state.transactions).toHaveLength(0);
+    pay('arr', '2026-12-08');
+    expect(prox()).toBe('2027-01-05');
+  });
+
+  it('borrar un pago anterior no mueve la fecha', () => {
+    const primero = pay('arr', '2026-12-08'); // cubre 5 dic
+    pay('arr', '2026-12-08'); // cubre 5 ene
+    expect(prox()).toBe('2027-02-05');
+    const r = removeTransaction(primero.id);
+    expect(r.deshecho).toBeNull();
+    expect(prox()).toBe('2027-02-05');
+  });
+
+  it('una fecha editada a mano después del pago no se mueve', () => {
+    const t = pay('arr', '2026-12-08');
+    find('scheduled', 'arr').proximaFecha = '2027-01-10';
+    expect(removeTransaction(t.id).deshecho).toBeNull();
+    expect(prox()).toBe('2027-01-10');
+  });
+
+  it('si el programado ya no existe solo se borra el movimiento', () => {
+    const t = pay('arr', '2026-12-08');
+    store.state.scheduled = [];
+    expect(removeTransaction(t.id)).toEqual({ deshecho: null, motivo: null, programado: null });
+    expect(store.state.transactions).toHaveLength(0);
+  });
+
+  it('un pago sin cubre que es el más reciente retrocede un periodo', () => {
+    const viejo = { id: 'v1', tipo: 'gasto', monto: 1000, cuentaId: 'a1', categoriaId: 'c-subs', fecha: '2026-11-05', programadoId: 'arr' };
+    const ultimo = { ...viejo, id: 'v2', fecha: '2026-12-01' };
+    store.state.transactions.push(viejo, ultimo);
+    find('scheduled', 'arr').proximaFecha = '2027-01-05';
+    expect(removeTransaction('v1').deshecho).toBeNull();
+    expect(prox()).toBe('2027-01-05');
+    expect(removeTransaction('v2').deshecho?.id).toBe('arr');
+    expect(prox()).toBe('2026-12-05');
+  });
+
+  it('con registro automático no mueve la fecha y avisa', () => {
+    find('scheduled', 'arr').autoRegistrar = true;
+    const t = pay('arr', '2026-12-08');
+    expect(removeTransaction(t.id)).toMatchObject({ deshecho: null, motivo: 'auto', programado: { id: 'arr' } });
+    expect(prox()).toBe('2027-01-05');
+  });
+
+  it('un movimiento normal solo se borra', () => {
+    store.state.transactions.push({ id: 'n1', tipo: 'gasto', monto: 5, cuentaId: 'a1', categoriaId: 'c-subs', fecha: '2026-12-01' });
+    expect(removeTransaction('n1')).toEqual({ deshecho: null, motivo: null, programado: null });
+    expect(store.state.transactions).toHaveLength(0);
+    expect(prox()).toBe('2026-12-05');
   });
 });

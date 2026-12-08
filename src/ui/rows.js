@@ -1,11 +1,10 @@
 /** Filas reutilizables: movimientos (con deslizar para eliminar) y programados. */
-import { find, remove } from '../data/store.js';
+import { find } from '../data/store.js';
 import { FRECUENCIAS } from '../data/constants.js';
 import { diffDays, todayISO, inDays, cap, shortDate } from '../utils/date.js';
 import { money, esc } from '../utils/format.js';
-import { render } from '../core/router.js';
-import { confirmSheet, toast } from './sheet.js';
-import { openTransactionForm } from '../features/transactions/form.js';
+import { confirmSheet } from './sheet.js';
+import { openTransactionForm, deleteTransaction } from '../features/transactions/form.js';
 
 const SWIPE_OPEN = -84;
 
@@ -72,11 +71,7 @@ export function bindTxRows(root) {
       openTransactionForm(find('transactions', row.dataset.id));
     });
     row.querySelector('.tx-del').addEventListener('click', () => {
-      confirmSheet('¿Eliminar este movimiento?', () => {
-        remove('transactions', row.dataset.id);
-        toast('Movimiento eliminado');
-        render();
-      });
+      confirmSheet('¿Eliminar este movimiento?', () => deleteTransaction(row.dataset.id));
     });
   });
 }

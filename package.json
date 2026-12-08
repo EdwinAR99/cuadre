@@ -13,7 +13,7 @@
     "android:sync": "vite build && cap sync android",
     "android:open": "cap open android",
     "android:apk": "npm run android:sync && cd android && gradlew assembleDebug",
-    "android:install": "adb install -r android/app/build/outputs/apk/debug/app-debug.apk"
+    "android:install": "npm run android:apk && adb install -r android/app/build/outputs/apk/debug/app-debug.apk"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

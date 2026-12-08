@@ -16,7 +16,7 @@ Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **A
 | `npm run android:sync` | Compila y copia la web al proyecto Android |
 | `npm run android:open` | Abre el proyecto en Android Studio |
 | `npm run android:apk` | Compila y genera el APK de depuración |
-| `npm run android:install` | Instala el APK en el teléfono conectado por USB |
+| `npm run android:install` | Compila el APK y lo instala en el teléfono conectado por USB |
 
 ## Instalar en tu teléfono Android
 
@@ -43,8 +43,8 @@ Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **A
 ### 3. Generar e instalar el APK
 
 ```bash
-npm run android:apk       # genera android/app/build/outputs/apk/debug/app-debug.apk
-npm run android:install   # lo instala en el teléfono conectado (opción A)
+npm run android:install   # compila el APK y lo instala en el teléfono conectado (opción A)
+npm run android:apk       # solo genera android/app/build/outputs/apk/debug/app-debug.apk (opción B)
 ```
 
 La primera compilación tarda unos minutos porque Gradle descarga sus dependencias.
@@ -57,7 +57,7 @@ La versión se define en un solo lugar: `"version"` de `package.json`. De ahí l
 ```bash
 npm version minor --no-git-tag-version   # 1.3.0 → 1.4.0 (funciones nuevas)
 npm version patch --no-git-tag-version   # 1.3.0 → 1.3.1 (correcciones)
-npm run android:apk                      # compila el APK con la versión nueva
+npm run android:install                  # compila el APK con la versión nueva y lo instala
 ```
 
 Sin `--no-git-tag-version`, `npm version` además crea un commit y una etiqueta de git. La menor y el parche deben ser como máximo 99.
@@ -69,7 +69,7 @@ Una instalación nueva arranca **vacía**: una cuenta "Efectivo" con saldo 0, si
 Ve a **Más → Ajustes → Notificaciones**, activa "Recordatorios de cobros" y acepta el permiso.
 Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso antes del vencimiento y el mismo día del vencimiento. Llegan aunque la app esté cerrada y se restauran si reinicias el teléfono.
 
-> Cada vez que cambies código, vuelve a ejecutar `npm run android:apk` y luego `npm run android:install`. Los datos guardados se conservan.
+> Cada vez que cambies código, vuelve a ejecutar `npm run android:install`: compila y luego instala. Los datos guardados se conservan.
 
 ## Respaldo de tus datos
 

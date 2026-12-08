@@ -1,15 +1,31 @@
 /** Formulario de movimiento: gasto, ingreso o transferencia. */
-import { store, upsert, remove } from '../../data/store.js';
-import { todayISO } from '../../utils/date.js';
+import { store, upsert } from '../../data/store.js';
+import { removeTransaction } from '../../data/scheduled.js';
+import { todayISO, shortDate } from '../../utils/date.js';
 import { esc, toNumber } from '../../utils/format.js';
 import { render, navigate } from '../../core/router.js';
 import { openSheet, closeSheet, confirmSheet, toast } from '../../ui/sheet.js';
 import { accountOptions, segmentedHTML, bindSegmented, amountFieldHTML } from '../../ui/form-controls.js';
 import { openAccountForm } from '../accounts/form.js';
+import * as notifications from '../../services/notifications/index.js';
 
 const TIPOS = [['gasto', 'Gasto'], ['ingreso', 'Ingreso'], ['transferencia', 'Transferencia']];
 const ACC_LABEL = { transferencia: 'Cuenta origen', ingreso: 'Cuenta donde recibes', gasto: 'Cuenta de pago' };
 const SAVED_MSG = { ingreso: 'Ingreso agregado', gasto: 'Gasto agregado', transferencia: 'Transferencia registrada' };
+
+/**
+ * Borra un movimiento (ya confirmado por el usuario). Si era el último pago de un programado,
+ * el cobro vuelve a quedar pendiente; el aviso lo indica.
+ */
+export function deleteTransaction(id) {
+  const { deshecho, motivo, programado } = removeTransaction(id);
+  let msg = 'Movimiento eliminado';
+  if (deshecho) msg += `. ${deshecho.nombre} vuelve a quedar pendiente para el ${shortDate(deshecho.proximaFecha)}`;
+  else if (motivo === 'auto') msg += `. ${programado.nombre} se registra automáticamente: su próxima fecha no cambió`;
+  toast(msg);
+  notifications.refresh();
+  render();
+}
 
 export function openTransactionForm(tx, defaults = {}) {
   const { accounts, categories } = store.state;
@@ -87,11 +103,7 @@ export function openTransactionForm(tx, defaults = {}) {
     });
 
     body.querySelector('#tx-del')?.addEventListener('click', () => {
-      confirmSheet('¿Eliminar este movimiento? Esta acción no se puede deshacer.', () => {
-        remove('transactions', tx.id);
-        toast('Movimiento eliminado');
-        render();
-      });
+      confirmSheet('¿Eliminar este movimiento? Esta acción no se puede deshacer.', () => deleteTransaction(tx.id));
     });
   });
 }
