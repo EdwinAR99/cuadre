@@ -1,7 +1,7 @@
 {
   "name": "cuadre",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Cuadre: gastos, ingresos, cuentas, cobros programados y metas de ahorro (web + Android con Capacitor).",
   "type": "module",
   "scripts": {
