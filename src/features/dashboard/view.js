@@ -1,8 +1,9 @@
-/** Vista Inicio: saldo, cuentas, gráfico del periodo, próximos cobros, metas y últimos movimientos. */
+/** Vista Inicio: saldo, cuentas, gráfico del periodo, cobros por pagar del periodo, metas y últimos movimientos. */
 import { store } from '../../data/store.js';
 import { TIPOS_CUENTA } from '../../data/constants.js';
 import { balance, totalBalance, totalsIn, allTx, bucketTotals } from '../../data/finance.js';
 import { goalProgress } from '../../data/goals.js';
+import { pendingUntil } from '../../data/scheduled.js';
 import { money, esc } from '../../utils/format.js';
 import { periodBarHTML, bindPeriodBar, currentRange } from '../../ui/period-bar.js';
 import { txRow, bindTxRows, schedRow } from '../../ui/rows.js';
@@ -39,7 +40,7 @@ export default {
     const { accounts, scheduled, goals } = store.state;
     const r = currentRange();
     const tot = totalsIn(r.start, r.end);
-    const upcoming = scheduled.filter((s) => s.activo).sort((a, b) => (a.proximaFecha < b.proximaFecha ? -1 : 1)).slice(0, 4);
+    const pending = pendingUntil(r.end);
     const recent = allTx().slice(0, 5);
     const n = accounts.length;
 
@@ -60,9 +61,9 @@ export default {
       <div class="section-head"><h2>Ingresos vs gastos</h2><a href="#/reportes">Ver reportes</a></div>
       <div class="card"><div class="chart-box" style="height:150px"><canvas id="mini-chart"></canvas></div></div>
 
-      <div class="section-head"><h2>Próximos cobros</h2><a href="#/programados">Ver todos</a></div>
-      <div class="card list">${upcoming.length ? upcoming.map((s) => schedRow(s)).join('')
-        : '<div class="empty">Sin cobros programados. <a href="#/programados">Programar uno</a></div>'}</div>
+      <div class="section-head"><h2>Por pagar · ${esc(r.label)}</h2><a href="#/programados">Ver todos</a></div>
+      <div class="card list">${pending.length ? pending.map((s) => schedRow(s)).join('')
+        : `<div class="empty">${scheduled.length ? 'Nada pendiente en este periodo.' : 'Sin cobros programados. <a href="#/programados">Programar uno</a>'}</div>`}</div>
 
       <div class="section-head"><h2>Metas de ahorro</h2><a href="#/metas">Ver metas</a></div>
       <div class="card">${goals.length ? goals.slice(0, 3).map(goalMini).join('')

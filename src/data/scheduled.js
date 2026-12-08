@@ -15,15 +15,20 @@ export function advance(fecha, freq) {
   }
 }
 
-/** Registra el movimiento del programado y adelanta su próxima fecha. */
-export function pay(id, hoy = todayISO()) {
+/**
+ * Registra el movimiento del programado y adelanta su próxima fecha.
+ * `monto` y `cuentaId` reemplazan a los guardados solo en el movimiento;
+ * con `actualizarMonto` el programado guarda el monto para los próximos pagos.
+ */
+export function pay(id, hoy = todayISO(), { monto, cuentaId, actualizarMonto = false } = {}) {
   const s = find('scheduled', id);
   if (!s) return null;
   const tx = {
-    id: uid(), tipo: s.tipo, monto: s.monto, cuentaId: s.cuentaId, categoriaId: s.categoriaId,
+    id: uid(), tipo: s.tipo, monto: monto ?? s.monto, cuentaId: cuentaId ?? s.cuentaId, categoriaId: s.categoriaId,
     fecha: s.proximaFecha <= hoy ? s.proximaFecha : hoy, nota: s.nombre, programadoId: s.id,
   };
   store.state.transactions.push(tx);
+  if (actualizarMonto && monto != null) s.monto = monto;
   s.proximaFecha = advance(s.proximaFecha, s.frecuencia);
   save();
   return tx;
@@ -41,6 +46,16 @@ export function occurrences(start, end) {
     }
   }
   return out.sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+}
+
+/**
+ * Programados activos pendientes hasta `end`: los que vencen antes o en esa fecha,
+ * incluidos los vencidos sin pagar. Un pago adelanta `proximaFecha` y lo saca de la lista.
+ */
+export function pendingUntil(end) {
+  return store.state.scheduled
+    .filter((s) => s.activo && s.proximaFecha <= end)
+    .sort((a, b) => (a.proximaFecha < b.proximaFecha ? -1 : 1));
 }
 
 /** Equivalente mensual de un programado. */

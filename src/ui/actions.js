@@ -3,28 +3,19 @@
  * así las vistas solo generan HTML sin enlazar eventos uno por uno.
  */
 import { find, save } from '../data/store.js';
-import { pay } from '../data/scheduled.js';
-import { shortDate } from '../utils/date.js';
 import { render, navigate } from '../core/router.js';
 import { resetTxFilter } from '../core/ui-state.js';
-import { isSheetOpen, closeSheet, toast } from './sheet.js';
+import { toast } from './sheet.js';
 import { openAlerts } from './bell.js';
 import { openScheduledForm } from '../features/scheduled/form.js';
+import { openPayForm } from '../features/scheduled/pay-form.js';
 import { openAccountForm } from '../features/accounts/form.js';
 import { openGoalForm } from '../features/goals/form.js';
 import { openContributionForm } from '../features/goals/contribution-form.js';
 import * as notifications from '../services/notifications/index.js';
 
 const ACTIONS = {
-  pay(id) {
-    const s = find('scheduled', id);
-    if (!s) return;
-    pay(id);
-    toast(`${s.tipo === 'ingreso' ? 'Ingreso registrado' : 'Pago registrado'}: ${s.nombre}. Próximo: ${shortDate(s.proximaFecha)}`);
-    if (isSheetOpen()) closeSheet();
-    notifications.refresh();
-    render();
-  },
+  pay: (id) => openPayForm(find('scheduled', id)),
   'edit-sched': (id) => openScheduledForm(find('scheduled', id)),
   'new-sched': () => openScheduledForm(),
   'edit-acc': (id) => openAccountForm(find('accounts', id)),

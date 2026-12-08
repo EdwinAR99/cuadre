@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { store, find } from '../src/data/store.js';
-import { advance, pay, occurrences, monthly, dueAlerts, processAutoPay } from '../src/data/scheduled.js';
+import { advance, pay, occurrences, monthly, dueAlerts, processAutoPay, pendingUntil } from '../src/data/scheduled.js';
 import { loadEmpty } from './helpers.js';
 
 const base = { cuentaId: 'a1', categoriaId: 'c-subs', tipo: 'gasto', activo: true, autoRegistrar: false, diasAviso: 2 };
@@ -30,6 +30,29 @@ describe('programados', () => {
     expect(find('scheduled', 's1').proximaFecha).toBe('2026-12-16');
   });
 
+  it('pagar desde otra cuenta no cambia la cuenta del programado', () => {
+    const t = pay('s1', '2026-11-15', { cuentaId: 'a2' });
+    expect(t.cuentaId).toBe('a2');
+    expect(find('scheduled', 's1').cuentaId).toBe('a1');
+  });
+
+  it('otro monto sin actualizar deja el monto guardado igual', () => {
+    const t = pay('s1', '2026-11-15', { monto: 45 });
+    expect(t.monto).toBe(45);
+    expect(find('scheduled', 's1').monto).toBe(30);
+  });
+
+  it('con actualizarMonto el programado guarda el monto nuevo', () => {
+    const t = pay('s1', '2026-11-15', { monto: 35, actualizarMonto: true });
+    expect(t.monto).toBe(35);
+    expect(find('scheduled', 's1').monto).toBe(35);
+  });
+
+  it('un monto menor cuenta como pagado y avanza la fecha', () => {
+    pay('s1', '2026-11-15', { monto: 10 });
+    expect(find('scheduled', 's1').proximaFecha).toBe('2026-12-16');
+  });
+
   it('un pago vencido usa la fecha de vencimiento', () => {
     const t = pay('s3', '2026-11-15');
     expect(t.fecha).toBe('2026-11-01');
@@ -39,6 +62,18 @@ describe('programados', () => {
     const occ = occurrences('2026-11-01', '2027-01-31');
     expect(occ.filter((o) => o.s.id === 's1').map((o) => o.fecha)).toEqual(['2026-11-16', '2026-12-16', '2027-01-16']);
     expect(occ.some((o) => o.s.id === 's2')).toBe(false);
+  });
+
+  it('pendientes hasta el fin del periodo: incluye vencidos, excluye futuros y pausados', () => {
+    // s3 vence el 1 nov (vencido), s1 el 16 nov, s2 está pausado
+    expect(pendingUntil('2026-11-30').map((s) => s.id)).toEqual(['s3', 's1']);
+    expect(pendingUntil('2026-11-10').map((s) => s.id)).toEqual(['s3']);
+  });
+
+  it('un pago saca el programado de los pendientes del periodo y aparece en el siguiente', () => {
+    pay('s1', '2026-11-15');
+    expect(pendingUntil('2026-11-30').map((s) => s.id)).toEqual(['s3']);
+    expect(pendingUntil('2026-12-31').map((s) => s.id)).toEqual(['s3', 's1']);
   });
 
   it('equivalente mensual', () => {
@@ -56,5 +91,11 @@ describe('programados', () => {
     expect(n).toBe(1);
     expect(find('scheduled', 's3').proximaFecha).toBe('2026-12-01');
     expect(store.state.transactions).toHaveLength(1);
+  });
+
+  it('auto-registro usa el monto y la cuenta guardados', () => {
+    processAutoPay('2026-11-15');
+    expect(store.state.transactions[0]).toMatchObject({ monto: 5000, cuentaId: 'a1' });
+    expect(find('scheduled', 's3').monto).toBe(5000);
   });
 });
