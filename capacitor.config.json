@@ -1,6 +1,6 @@
 {
-  "appId": "com.demo.gestorgastos",
-  "appName": "Gestor de Gastos",
+  "appId": "co.cuadre.app",
+  "appName": "Cuadre",
   "webDir": "dist",
   "android": {
     "backgroundColor": "#f5f6fb"

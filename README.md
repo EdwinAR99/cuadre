@@ -1,6 +1,6 @@
-# Gestor de Gastos
+# Cuadre
 
-App móvil para gestionar gastos, ingresos, varias cuentas, cobros programados con recordatorios y metas de ahorro.
+App móvil para llevar tus gastos, ingresos, varias cuentas, cobros programados con recordatorios y metas de ahorro.
 Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **APK de Android con Capacitor**.
 
 ## Comandos
@@ -50,9 +50,21 @@ npm run android:install   # lo instala en el teléfono conectado (opción A)
 La primera compilación tarda unos minutos porque Gradle descarga sus dependencias.
 También puedes usar `npm run android:open` y pulsar ▶ Run en Android Studio.
 
+### Subir de versión
+
+La versión se define en un solo lugar: `"version"` de `package.json`. De ahí la toman Android (`versionName`, y `versionCode` = mayor × 10000 + menor × 100 + parche, por ejemplo 1.3.0 → 10300) y la pantalla "Acerca de".
+
+```bash
+npm version minor --no-git-tag-version   # 1.3.0 → 1.4.0 (funciones nuevas)
+npm version patch --no-git-tag-version   # 1.3.0 → 1.3.1 (correcciones)
+npm run android:apk                      # compila el APK con la versión nueva
+```
+
+Sin `--no-git-tag-version`, `npm version` además crea un commit y una etiqueta de git. La menor y el parche deben ser como máximo 99.
+
 ### 4. Primer uso en el teléfono
 
-Una instalación nueva arranca **vacía**: una cuenta "Efectivo" con saldo 0, sin movimientos, programados ni metas, con las categorías por defecto. Si ya tienes un respaldo, restáuralo desde **Más → Ajustes → Datos**. Para ver la app con datos de ejemplo, usa **Restablecer demo** en esa misma sección.
+Una instalación nueva arranca **vacía**: una cuenta "Efectivo" con saldo 0, sin movimientos, programados ni metas, con las categorías por defecto. Si ya tienes un respaldo, restáuralo desde **Más → Ajustes → Datos**.
 
 Ve a **Más → Ajustes → Notificaciones**, activa "Recordatorios de cobros" y acepta el permiso.
 Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso antes del vencimiento y el mismo día del vencimiento. Llegan aunque la app esté cerrada y se restauran si reinicias el teléfono.
@@ -64,7 +76,7 @@ Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso a
 Los datos viven solo en el teléfono. Haz un respaldo de vez en cuando y siempre antes de instalar una versión nueva.
 
 - **Exportar:** Más → Ajustes → Datos → **Exportar respaldo**. En Android se abre el menú Compartir: guarda el archivo `cuadre-AAAA-MM-DD.json` en Drive o envíatelo por WhatsApp o correo. En el navegador se descarga.
-- **Restaurar:** Más → Ajustes → Datos → **Restaurar respaldo** → elige el archivo. Verás la fecha del respaldo y cuántas cuentas, movimientos, programados y metas trae. Al confirmar, **reemplaza** todos tus datos actuales; no los mezcla. También acepta los archivos `gestor-gastos-….json` exportados antes desde el navegador.
+- **Restaurar:** Más → Ajustes → Datos → **Restaurar respaldo** → elige el archivo. Verás la fecha del respaldo y cuántas cuentas, movimientos, programados y metas trae. Al confirmar, **reemplaza** todos tus datos actuales; no los mezcla. También acepta los archivos exportados con el nombre anterior de la app (`gestor-gastos-….json`).
 - **Deshacer:** antes de restaurar, la app guarda una copia de lo que tenías. Si te equivocaste de archivo, usa **Deshacer restauración** en la misma sección. Solo se guarda la copia de la última restauración.
 
 Al restaurar, los respaldos de versiones anteriores se convierten al formato actual. Un respaldo hecho con una versión **más nueva** de la app se rechaza: actualiza la app primero.
@@ -76,10 +88,22 @@ Guarda el respaldo **fuera del teléfono**: si pierdes o cambias el teléfono, e
 Una versión nueva conserva los datos solo si se instala encima de la anterior, con `npm run android:install`, sin desinstalar. Para eso deben mantenerse estas tres cosas:
 
 - **La firma:** el APK de depuración se firma con `%USERPROFILE%\.android\debug.keystore`. Guarda una copia de ese archivo; si se pierde (formatear, cambiar de computador), Android rechaza la actualización y toca desinstalar.
-- **El `appId`** de `capacitor.config.json` (`com.demo.gestorgastos`): si cambia, Android la instala como otra app, con datos vacíos.
-- **La clave de almacenamiento** en `src/data/storage.js` (`gestor-gastos-demo-v1`).
+- **El `appId`** de `capacitor.config.json` (`co.cuadre.app`): si cambia, Android la instala como otra app, con datos vacíos.
+- **La clave de almacenamiento** en `src/data/storage.js` (`cuadre-datos`).
 
 El nombre visible de la app sí se puede cambiar sin riesgo.
+
+### Pasar los datos desde la app anterior
+
+Hasta la versión 1.2 la app se llamaba "Gestor de Gastos" y tenía otro `appId`. Cuadre se instala como una app aparte que arranca vacía; Android no comparte los datos entre las dos, así que se pasan con un respaldo:
+
+1. En la app anterior (1.1 o superior): Más → Ajustes → Datos → **Exportar respaldo** y guárdalo en Drive.
+2. Instala Cuadre con `npm run android:install`. Aparece junto a la app anterior.
+3. En Cuadre: Más → Ajustes → Datos → **Restaurar respaldo** y revisa cuentas, movimientos, programados y metas.
+4. En Cuadre: activa los recordatorios y acepta el permiso. En la app anterior: desactívalos, para no recibir avisos duplicados.
+5. Después de unos días usando Cuadre sin problemas, desinstala la app anterior. Hasta entonces sigue ahí con sus datos.
+
+En el navegador no hace falta nada: si no hay datos con la clave actual, Cuadre lee los de la clave anterior (`gestor-gastos-demo-v1`) y los guarda con la nueva, sin borrar la anterior.
 
 ### Si la app no puede abrir tus datos
 
@@ -110,7 +134,7 @@ src/
     finance.js              saldos, totales, agrupación por periodo
     scheduled.js            programados: avanzar, pagar, proyectar, alertas
     goals.js                metas: aportes y progreso
-    constants.js  seed.js   catálogos y datos de ejemplo
+    constants.js            catálogos (categorías, monedas, colores)
   services/                 integración con la plataforma
     platform.js             ¿web o nativo?
     native-shell.js         botón atrás, barra de estado, splash, resume
@@ -125,21 +149,23 @@ src/
 public/                     icono, manifest y service worker (PWA)
 scripts/make-icons.mjs      genera las imágenes de resources/
 android/                    proyecto nativo generado por Capacitor
-tests/                      pruebas unitarias
+tests/                      pruebas unitarias; fixtures/seed.js son los datos de ejemplo de las pruebas
 ```
 
 **Reglas de dependencias.** `data/` no conoce el DOM. `ui/` y `features/` usan `data/` y `core/`. `services/` aísla todo lo específico de la plataforma.
 Las vistas exportan `{ title, nav, back?, fab?, render(el) }` y se registran en `main.js`.
 Los botones con `data-action="..."` se resuelven en `ui/actions.js`.
 
-**Datos guardados.** Todo vive en `localStorage`, bajo la clave `gestor-gastos-demo-v1` y tres claves auxiliares derivadas de ella. De cada auxiliar solo se guarda la copia más reciente:
+**Datos guardados.** Todo vive en `localStorage`, bajo la clave `cuadre-datos` y tres claves auxiliares derivadas de ella. De cada auxiliar solo se guarda la copia más reciente:
 
 | Clave | Contenido |
 |---|---|
-| `gestor-gastos-demo-v1` | los datos de la app, con `schemaVersion` |
+| `cuadre-datos` | los datos de la app, con `schemaVersion` |
 | `…:antes-de-restaurar` | datos previos a la última restauración (para **Deshacer restauración**) |
 | `…:antes-de-migrar` | texto guardado antes de la última migración de esquema |
 | `…:ilegible` | texto ilegible reemplazado desde la pantalla de recuperación |
+
+Si `cuadre-datos` no existe, `readRaw()` lee la clave anterior al renombrado, `gestor-gastos-demo-v1` (`LEGACY_KEY`), y `load()` guarda esos datos en la clave actual. La clave anterior nunca se escribe ni se borra.
 
 **Carga y migraciones.** `load()` en `store.js` lee el texto guardado y lo valida y migra con `schema.js`. Si no puede (JSON dañado, estructura inválida, esquema más nuevo, migración fallida o almacenamiento inaccesible), no escribe nada y `main.js` muestra la pantalla de recuperación sin iniciar el router ni las notificaciones. Para cambiar el formato de los datos, agrega un paso al final de `MIGRATIONS` en `schema.js` (el paso `n` lleva de la versión `n` a la `n + 1`) y su prueba en `tests/schema.test.js`. Antes de guardar datos migrados se escribe la copia `:antes-de-migrar`; si esa copia falla, los datos migrados solo se usan en memoria.
 

@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { store, load, replaceUnreadable, createEmpty, clearAll, upsert } from '../src/data/store.js';
-import { createSeed } from '../src/data/seed.js';
+import { createSeed } from './fixtures/seed.js';
 import { MIGRATIONS } from '../src/data/schema.js';
 import { REF } from './helpers.js';
 
-const KEY = 'gestor-gastos-demo-v1';
+const KEY = 'cuadre-datos';
 const PRE_KEY = `${KEY}:antes-de-migrar`;
 const BAD_KEY = `${KEY}:ilegible`;
 
@@ -132,6 +132,59 @@ describe('load: fallos (no se escribe nada)', () => {
   it('acceso: sin localStorage', () => {
     expect(load()).toEqual({ ok: false, motivo: 'acceso' });
     expect(store.state).toBeNull();
+  });
+});
+
+describe('load: clave anterior (gestor-gastos-demo-v1)', () => {
+  const LEGACY_KEY = 'gestor-gastos-demo-v1';
+
+  it('datos solo en la clave anterior se cargan, se guardan en la nueva y la anterior queda idéntica', () => {
+    const raw = v0Text();
+    usar({ [LEGACY_KEY]: raw });
+    expect(load()).toEqual({ ok: true });
+    expect(store.state.transactions).toHaveLength(JSON.parse(raw).transactions.length);
+    expect(JSON.parse(ls.data.get(KEY))).toEqual(store.state);
+    expect(ls.data.get(PRE_KEY)).toBe(raw);
+    expect(ls.data.get(LEGACY_KEY)).toBe(raw);
+    expect(ls.writes).not.toContain(LEGACY_KEY);
+  });
+
+  it('datos v1 solo en la clave anterior también se copian a la nueva', () => {
+    const raw = JSON.stringify({ ...createSeed(REF), schemaVersion: 1 });
+    usar({ [LEGACY_KEY]: raw });
+    expect(load()).toEqual({ ok: true });
+    expect(ls.writes).toEqual([KEY]);
+    expect(ls.data.get(KEY)).toBe(JSON.stringify(store.state));
+    expect(ls.data.get(LEGACY_KEY)).toBe(raw);
+  });
+
+  it('con datos en ambas claves se usa la nueva y la anterior se ignora', () => {
+    const nueva = JSON.stringify({ accounts: [{ id: 'n', nombre: 'Nueva' }], transactions: [], schemaVersion: 1 });
+    const vieja = v0Text();
+    usar({ [KEY]: nueva, [LEGACY_KEY]: vieja });
+    expect(load()).toEqual({ ok: true });
+    expect(store.state.accounts.map((a) => a.nombre)).toEqual(['Nueva']);
+    expect(ls.writes).toEqual([]);
+    expect(ls.data.get(LEGACY_KEY)).toBe(vieja);
+  });
+
+  it('datos dañados en la clave anterior llevan a recuperación sin cambiar ninguna clave', () => {
+    const raw = '{"accounts": [';
+    usar({ [LEGACY_KEY]: raw });
+    expect(load()).toEqual({ ok: false, motivo: 'json', raw });
+    expect(ls.writes).toEqual([]);
+    expect(ls.data.has(KEY)).toBe(false);
+    expect(ls.data.get(LEGACY_KEY)).toBe(raw);
+  });
+
+  it('desde la recuperación, replaceUnreadable copia el texto anterior y escribe solo claves nuevas', () => {
+    const raw = 'roto';
+    usar({ [LEGACY_KEY]: raw });
+    load();
+    expect(replaceUnreadable(createEmpty())).toEqual({ ok: true });
+    expect(ls.writes).toEqual([BAD_KEY, KEY]);
+    expect(ls.data.get(BAD_KEY)).toBe(raw);
+    expect(ls.data.get(LEGACY_KEY)).toBe(raw);
   });
 });
 

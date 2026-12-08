@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { upgrade, validStructure, SchemaVersionError, SCHEMA_VERSION, MIGRATIONS } from '../src/data/schema.js';
-import { createSeed } from '../src/data/seed.js';
+import { createSeed } from './fixtures/seed.js';
 import { REF } from './helpers.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));

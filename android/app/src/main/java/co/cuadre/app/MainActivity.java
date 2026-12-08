@@ -1,4 +1,4 @@
-package com.demo.gestorgastos;
+package co.cuadre.app;
 
 import com.getcapacitor.BridgeActivity;
 

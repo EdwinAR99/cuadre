@@ -5,7 +5,6 @@ import {
 import {
   upgrade, validStructure, schemaVersionOf, SchemaVersionError, MIGRATIONS,
 } from './schema.js';
-import { createSeed } from './seed.js';
 import { uid } from '../utils/dom.js';
 
 export const store = { state: null };
@@ -56,7 +55,10 @@ export function load({ migrations = MIGRATIONS } = {}) {
   store.state = state;
 
   // Si la copia previa a migrar no se puede escribir, se usa en memoria y se reintenta en el próximo inicio.
-  if (desde < migrations.length && writePreMigration(raw)) save();
+  const migro = desde < migrations.length;
+  if (migro && !writePreMigration(raw)) return { ok: true };
+  // Datos leídos de la clave anterior: se guardan en la actual (la anterior no se toca).
+  if (migro || leido.origen === 'anterior') save();
   return { ok: true };
 }
 
@@ -123,11 +125,6 @@ export function undoRestore() {
 }
 
 export const hasRestoreSnapshot = () => readSnapshot() !== null;
-
-export function reset() {
-  store.state = migrate(createSeed());
-  save();
-}
 
 export function clearAll() {
   const { categories, settings } = store.state;

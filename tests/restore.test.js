@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { store, save, restoreFrom, undoRestore, hasRestoreSnapshot, upsert } from '../src/data/store.js';
 import { loadEmpty, loadSeed } from './helpers.js';
 
-const KEY = 'gestor-gastos-demo-v1';
+const KEY = 'cuadre-datos';
 const SNAPSHOT_KEY = `${KEY}:antes-de-restaurar`;
 
 /** localStorage en memoria; `failOn` hace que setItem lance error de cuota para esa clave. */

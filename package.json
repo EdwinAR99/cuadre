@@ -1,8 +1,8 @@
 {
-  "name": "gestor-gastos",
+  "name": "cuadre",
   "private": true,
-  "version": "1.0.0",
-  "description": "Gestor de gastos, ingresos, cuentas, cobros programados y metas de ahorro (web + Android con Capacitor).",
+  "version": "1.3.0",
+  "description": "Cuadre: gastos, ingresos, cuentas, cobros programados y metas de ahorro (web + Android con Capacitor).",
   "type": "module",
   "scripts": {
     "dev": "vite",

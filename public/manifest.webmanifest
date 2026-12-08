@@ -1,7 +1,7 @@
 {
-  "name": "Gestor de Gastos",
-  "short_name": "Gastos",
-  "description": "Demo de gestor de gastos, ingresos, cuentas, suscripciones y metas de ahorro.",
+  "name": "Cuadre",
+  "short_name": "Cuadre",
+  "description": "Gastos, ingresos, cuentas, suscripciones y metas de ahorro, en un solo lugar.",
   "start_url": "./#/inicio",
   "scope": "./",
   "display": "standalone",

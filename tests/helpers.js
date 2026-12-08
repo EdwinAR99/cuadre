@@ -1,6 +1,6 @@
 /** Carga un estado de prueba determinista (datos de ejemplo con fecha fija). */
 import { store, migrate } from '../src/data/store.js';
-import { createSeed } from '../src/data/seed.js';
+import { createSeed } from './fixtures/seed.js';
 
 export const REF = new Date(2026, 10, 15); // 15 nov 2026 (domingo)
 

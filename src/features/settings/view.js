@@ -1,6 +1,6 @@
 /** Vista Ajustes: tema, moneda, notificaciones, categorías y datos. */
 import {
-  store, save, upsert, remove, reset, clearAll, restoreFrom, undoRestore, hasRestoreSnapshot,
+  store, save, upsert, remove, clearAll, restoreFrom, undoRestore, hasRestoreSnapshot,
 } from '../../data/store.js';
 import { COLORES, MONEDAS } from '../../data/constants.js';
 import { buildBackup, backupFileName } from '../../data/backup.js';
@@ -118,7 +118,6 @@ export default {
         <div class="setting-row"><div class="row-main"><b>Exportar respaldo</b><small>${native ? 'Guárdalo en Drive o envíalo por WhatsApp o correo' : 'Descarga un archivo con todos tus datos'}</small></div><button class="btn sm ghost" id="export">Exportar</button></div>
         <div class="setting-row"><div class="row-main"><b>Restaurar respaldo</b><small>Reemplaza tus datos por los de un archivo</small></div><button class="btn sm ghost" id="restore">Elegir</button></div>
         ${hasRestoreSnapshot() ? '<div class="setting-row"><div class="row-main"><b>Deshacer restauración</b><small>Vuelve a los datos que tenías antes de restaurar</small></div><button class="btn sm ghost" id="undo-restore">Deshacer</button></div>' : ''}
-        <div class="setting-row"><div class="row-main"><b>Restablecer demo</b><small>Vuelve a cargar los datos de ejemplo</small></div><button class="btn sm ghost" id="reset">Restablecer</button></div>
         <div class="setting-row"><div class="row-main"><b>Empezar desde cero</b><small>Borra movimientos, metas y programados</small></div><button class="btn sm danger" id="clear">Borrar</button></div>
       </div>`;
 
@@ -182,13 +181,6 @@ export default {
       if (undoRestore()) afterDataReplaced('Restauración deshecha');
       else toast('No se pudo deshacer la restauración');
     }, 'Deshacer'));
-    el.querySelector('#reset').addEventListener('click', () => confirmSheet('¿Restablecer los datos de ejemplo? Se perderán tus cambios.', () => {
-      reset();
-      applyTheme();
-      toast('Datos de ejemplo restablecidos');
-      notifications.refresh();
-      render();
-    }, 'Restablecer'));
     el.querySelector('#clear').addEventListener('click', () => confirmSheet('¿Borrar todos los movimientos, cuentas, metas y programados?', () => {
       clearAll();
       resetTxFilter();

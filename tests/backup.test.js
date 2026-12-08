@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildBackup, parseBackup, backupFileName, BACKUP_FORMAT, BACKUP_VERSION } from '../src/data/backup.js';
-import { createSeed } from '../src/data/seed.js';
+import { createSeed } from './fixtures/seed.js';
 import { SCHEMA_VERSION } from '../src/data/schema.js';
 import { loadSeed, REF } from './helpers.js';
 

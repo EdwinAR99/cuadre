@@ -3,8 +3,10 @@
  * si en el futuro se cambia a @capacitor/preferences o SQLite, solo cambia este archivo.
  *
  * IMPORTANTE: no cambiar KEY. Es donde viven los datos ya guardados en los teléfonos.
+ * LEGACY_KEY es la clave anterior al renombrado a Cuadre: solo se lee, nunca se escribe ni se borra.
  */
-const KEY = 'gestor-gastos-demo-v1';
+const KEY = 'cuadre-datos';
+const LEGACY_KEY = 'gestor-gastos-demo-v1';
 const SNAPSHOT_KEY = `${KEY}:antes-de-restaurar`;
 const PRE_MIGRATION_KEY = `${KEY}:antes-de-migrar`;
 const UNREADABLE_KEY = `${KEY}:ilegible`;
@@ -55,8 +57,16 @@ function write(key, value) {
   }
 }
 
-/** Texto guardado de los datos, sin parsear; ver readText. */
-export const readRaw = () => readText(KEY);
+/**
+ * Texto guardado de los datos, sin parsear; ver readText. Si la clave actual no existe, lee la
+ * anterior y lo indica con `origen: 'anterior'`.
+ */
+export function readRaw() {
+  const actual = readText(KEY);
+  if (actual.estado !== 'ausente') return actual;
+  const anterior = readText(LEGACY_KEY);
+  return anterior.estado === 'ok' ? { ...anterior, origen: 'anterior' } : anterior;
+}
 export const writeState = (state) => write(KEY, state);
 
 /** Texto guardado justo antes de la última migración de esquema. */

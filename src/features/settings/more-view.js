@@ -23,8 +23,9 @@ export default {
         ${item('#/ajustes', '⚙️', '#64748b', 'Ajustes', 'Tema, moneda, notificaciones y categorías')}
       </div>
       <div class="card">
-        <h3>Acerca de esta app</h3>
-        <p class="muted" style="font-size:13.5px">Tus datos se guardan solo ${where}. Puedes restablecer los datos de ejemplo cuando quieras desde Ajustes.</p>
+        <h3>Acerca de</h3>
+        <p style="font-size:14.5px;margin-bottom:4px"><b>Cuadre</b> ${__APP_VERSION__}</p>
+        <p class="muted" style="font-size:13.5px">Tus datos se guardan solo ${where}. Haz un respaldo de vez en cuando desde Ajustes → Datos.</p>
       </div>`;
   },
 };

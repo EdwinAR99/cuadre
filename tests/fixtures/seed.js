@@ -1,7 +1,7 @@
-/** Datos de ejemplo relativos a la fecha actual (deterministas gracias a un PRNG con semilla). */
-import { CATEGORIAS } from './constants.js';
-import { iso, parse, today, addDays, addMonths } from '../utils/date.js';
-import { uid } from '../utils/dom.js';
+/** Fixture de pruebas: datos de ejemplo relativos a la fecha actual (deterministas gracias a un PRNG con semilla). */
+import { CATEGORIAS } from '../../src/data/constants.js';
+import { iso, parse, today, addDays, addMonths } from '../../src/utils/date.js';
+import { uid } from '../../src/utils/dom.js';
 
 function mulberry32(seed) {
   let a = seed;
