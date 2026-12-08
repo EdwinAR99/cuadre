@@ -5,7 +5,7 @@ import { esc, toNumber } from '../../utils/format.js';
 import { render } from '../../core/router.js';
 import { ui } from '../../core/ui-state.js';
 import { openSheet, closeSheet, confirmSheet, toast } from '../../ui/sheet.js';
-import { swatchesHTML, bindSwatches } from '../../ui/form-controls.js';
+import { swatchesHTML, bindSwatches, amountFieldHTML } from '../../ui/form-controls.js';
 import * as notifications from '../../services/notifications/index.js';
 
 export function openAccountForm(acc) {
@@ -16,8 +16,8 @@ export function openAccountForm(acc) {
     <form class="form" id="f-acc" novalidate>
       <label>Nombre<input name="nombre" required maxlength="30" placeholder="Ej. Cuenta corriente" value="${esc(a.nombre)}"></label>
       <label>Tipo<select name="tipo">${Object.entries(TIPOS_CUENTA).map(([k, v]) => `<option value="${k}" ${k === a.tipo ? 'selected' : ''}>${v.icono} ${v.label}</option>`).join('')}</select></label>
-      <label>Saldo inicial<input name="saldoInicial" type="number" inputmode="decimal" step="any" placeholder="0" value="${a.saldoInicial}">
-        <span class="help">Para tarjetas de crédito usa un valor negativo si tienes deuda.</span></label>
+      <div class="field">Saldo inicial${amountFieldHTML(a.saldoInicial, { small: true, name: 'saldoInicial', negativo: true, label: 'Saldo inicial' })}
+        <span class="help">Para tarjetas de crédito escribe − al principio si tienes deuda.</span></div>
       <div class="field">Color${swatchesHTML(color)}</div>
       <button class="btn primary block" type="submit">${acc ? 'Guardar cambios' : 'Crear cuenta'}</button>
       ${acc ? '<button type="button" class="btn danger-ghost block" id="acc-del">Eliminar cuenta</button>' : ''}

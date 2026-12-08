@@ -2,6 +2,7 @@
 import { store } from '../data/store.js';
 import { COLORES } from '../data/constants.js';
 import { esc } from '../utils/format.js';
+import { evalExpr, formatExpr, formatResult, fromNumber, hasOperator } from '../utils/amount-expr.js';
 
 export const accountOptions = (selected, emptyLabel) =>
   (emptyLabel ? `<option value="">${emptyLabel}</option>` : '') +
@@ -37,5 +38,18 @@ export function bindSwatches(root, onChange) {
   });
 }
 
-export const amountFieldHTML = (value) =>
-  `<label class="amount-field"><span>$</span><input name="monto" type="number" inputmode="decimal" min="0" step="any" required placeholder="0" value="${value ?? ''}"></label>`;
+/**
+ * Campo de monto con el teclado propio (ver `amount-keypad.js`, que lo conecta al abrir la hoja).
+ * El botón muestra la operación; el `input` oculto `name` guarda el resultado, así que los
+ * formularios lo leen igual que un input normal.
+ */
+export function amountFieldHTML(value, { name = 'monto', small = false, negativo = false, autoOpen = false, label = 'Monto' } = {}) {
+  const expr = fromNumber(value);
+  const result = evalExpr(expr);
+  return `<div class="amount-field${small ? ' small' : ''}" data-amount data-expr="${expr}"${negativo ? ' data-negativo="1"' : ''}${autoOpen ? ' data-auto-open="1"' : ''}>
+    <span>$</span>
+    <button type="button" class="amount-display${expr ? '' : ' empty'}" aria-label="${esc(label)}">${expr ? formatExpr(expr) : '0'}</button>
+    <small class="amount-total">${hasOperator(expr) ? `= ${formatResult(result)}` : ''}</small>
+    <input type="hidden" name="${name}" value="${result ?? ''}">
+  </div>`;
+}

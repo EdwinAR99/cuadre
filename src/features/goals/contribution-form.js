@@ -14,7 +14,7 @@ export function openContributionForm(goal, modo = 'aporte') {
     <form class="form" id="f-ap" novalidate>
       ${segmentedHTML('ap-modo', [['aporte', 'Aportar'], ['retiro', 'Retirar']], modo)}
       <p class="muted center" style="margin:-4px 0 12px;font-size:13px">${goal.icono} ${esc(goal.nombre)} · ahorrado ${money(goal.ahorrado)} de ${money(goal.objetivo)}</p>
-      ${amountFieldHTML('')}
+      ${amountFieldHTML('', { autoOpen: true })}
       <label><span id="ap-lbl">Descontar de la cuenta</span><select name="cuentaId">${accountOptions(defAcc, 'No mover dinero (solo registrar)')}</select></label>
       <label>Fecha<input type="date" name="fecha" value="${todayISO()}"></label>
       <button class="btn primary block" type="submit">Guardar</button>
@@ -26,7 +26,6 @@ export function openContributionForm(goal, modo = 'aporte') {
     const setModo = (m) => { modo = m; lbl.textContent = m === 'aporte' ? 'Descontar de la cuenta' : 'Devolver a la cuenta'; };
     setModo(modo);
     bindSegmented(body, 'ap-modo', setModo);
-    setTimeout(() => form.monto.focus(), 320);
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();

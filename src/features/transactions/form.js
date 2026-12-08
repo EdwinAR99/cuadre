@@ -40,7 +40,7 @@ export function openTransactionForm(tx, defaults = {}) {
   const html = `
     <form class="form" id="f-tx" novalidate>
       ${segmentedHTML('tx-tipo', TIPOS, tipo)}
-      ${amountFieldHTML(t.monto)}
+      ${amountFieldHTML(t.monto, { autoOpen: !tx })}
       <label><span class="lbl-acc">Cuenta</span><select name="cuentaId">${accountOptions(t.cuentaId)}</select></label>
       <label class="only-transfer">Cuenta destino<select name="cuentaDestinoId">${accountOptions(dest)}</select></label>
       <div class="field only-cat">Categoría<div class="cat-grid" id="cat-grid"></div></div>
@@ -79,7 +79,6 @@ export function openTransactionForm(tx, defaults = {}) {
     });
     bindSegmented(body, 'tx-tipo', (v) => { tipo = v; refresh(); });
     refresh();
-    if (!tx) setTimeout(() => form.monto.focus(), 320);
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();

@@ -1,6 +1,7 @@
 /** Bottom sheet modal, confirmaciones y toasts. */
 import { $ } from '../utils/dom.js';
 import { esc } from '../utils/format.js';
+import { bindAmountFields, unbindAmountFields } from './amount-keypad.js';
 
 let sheetTimer = null;
 let toastTimer = null;
@@ -21,12 +22,14 @@ export function openSheet(title, html, onMount) {
     </div>`;
   ov.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeSheet));
   onMount?.(ov.querySelector('.sheet-body'));
+  bindAmountFields(ov.querySelector('.sheet'));
   requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('open')));
 }
 
 export function closeSheet() {
   const ov = $('#sheet');
   ov.classList.remove('open');
+  unbindAmountFields();
   clearTimeout(sheetTimer);
   sheetTimer = setTimeout(() => { ov.innerHTML = ''; }, 300);
 }

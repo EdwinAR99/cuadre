@@ -218,19 +218,55 @@
 .form .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .form .help { font-size: 12px; font-weight: 400; color: var(--text-3); }
 .amount-field {
-  flex-direction: row !important; align-items: center; justify-content: center;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   background: var(--surface-2);
+  border: 1px solid transparent;
   border-radius: 18px;
   padding: 10px 14px;
+  margin-bottom: 14px;
 }
-.amount-field span { font-size: 26px; font-weight: 700; color: var(--text-3); }
-.form .amount-field input {
-  height: 54px; border: 0; background: transparent;
-  font-size: 34px; font-weight: 800; text-align: center;
-  padding: 0;
+.amount-field.active { border-color: var(--primary); }
+.amount-field > span { font-size: 26px; font-weight: 700; color: var(--text-3); }
+.amount-display {
+  flex: 1; min-width: 0;
+  min-height: 54px; border: 0; background: transparent; padding: 0;
+  font: inherit; font-size: 34px; font-weight: 800; line-height: 1.2; text-align: center;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
-.form.is-gasto .amount-field input { color: var(--exp); }
-.form.is-ingreso .amount-field input { color: var(--inc); }
+.amount-display.long { font-size: 24px; }
+.amount-field.small .amount-display.long { font-size: 15px; }
+.amount-display.empty { color: var(--text-3); }
+.form.is-gasto .amount-display:not(.empty) { color: var(--exp); }
+.form.is-ingreso .amount-display:not(.empty) { color: var(--inc); }
+.amount-total { flex-basis: 100%; text-align: center; font-size: 14px; font-weight: 700; color: var(--text-2); }
+.amount-total:empty { display: none; }
+.amount-field.small { justify-content: flex-start; padding: 0 12px; border-radius: 13px; border-color: var(--border); margin-bottom: 0; }
+.amount-field.small.active { border-color: var(--primary); }
+.amount-field.small > span { font-size: 16px; font-weight: 600; margin-right: 4px; }
+.amount-field.small .amount-display { min-height: 46px; font-size: 16px; font-weight: 600; text-align: left; }
+.amount-field.small .amount-total { text-align: left; font-size: 12px; padding-bottom: 6px; margin-top: -6px; }
+
+.keypad {
+  flex: none;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.keypad[hidden] { display: none; }
+.keypad button {
+  height: 50px; border: 0; border-radius: 12px;
+  background: var(--surface); color: var(--text);
+  font: inherit; font-size: 22px; font-weight: 700;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .08);
+  cursor: pointer;
+}
+.keypad button:active { background: var(--border); }
+.keypad button.op { color: var(--primary); }
+.keypad button.listo { background: var(--primary); color: var(--on-primary); font-size: 16px; }
 .form .only-transfer { display: none; }
 .form.is-transfer .only-transfer { display: flex; }
 .form.is-transfer .only-cat { display: none; }

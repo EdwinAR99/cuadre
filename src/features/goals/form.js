@@ -5,7 +5,7 @@ import { iso, addMonths, today } from '../../utils/date.js';
 import { esc, toNumber } from '../../utils/format.js';
 import { render } from '../../core/router.js';
 import { openSheet, closeSheet, confirmSheet, toast } from '../../ui/sheet.js';
-import { swatchesHTML, bindSwatches } from '../../ui/form-controls.js';
+import { swatchesHTML, bindSwatches, amountFieldHTML } from '../../ui/form-controls.js';
 
 export function openGoalForm(goal) {
   const g = goal ? { ...goal } : { nombre: '', icono: '🎯', color: '#0ea5e9', objetivo: '', ahorrado: '', fechaLimite: iso(addMonths(today(), 6)) };
@@ -17,8 +17,8 @@ export function openGoalForm(goal) {
       <label>Nombre de la meta<input name="nombre" required maxlength="40" placeholder="Ej. Viaje, carro, fondo de emergencia" value="${esc(g.nombre)}"></label>
       <div class="field">Icono<div class="emoji-grid" id="emoji-grid">${emojis.map((e) => `<button type="button" data-e="${e}" class="${e === icono ? 'active' : ''}">${e}</button>`).join('')}</div></div>
       <div class="grid2">
-        <label>Monto objetivo<input name="objetivo" type="number" inputmode="decimal" min="0" step="any" required placeholder="0" value="${g.objetivo}"></label>
-        ${goal ? '' : `<label>Ya ahorrado<input name="ahorrado" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${g.ahorrado}"></label>`}
+        <div class="field">Monto objetivo${amountFieldHTML(g.objetivo, { small: true, name: 'objetivo', label: 'Monto objetivo' })}</div>
+        ${goal ? '' : `<div class="field">Ya ahorrado${amountFieldHTML(g.ahorrado, { small: true, name: 'ahorrado', label: 'Ya ahorrado' })}</div>`}
         <label>Fecha límite<input type="date" name="fechaLimite" value="${g.fechaLimite || ''}"></label>
       </div>
       <div class="field">Color${swatchesHTML(color)}</div>
