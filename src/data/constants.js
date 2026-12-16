@@ -33,10 +33,31 @@ export const CATEGORIAS = [
   ['c-ocio', 'Ocio', '🎮', '#6366f1', 'gasto'],
   ['c-compras', 'Compras', '🛍️', '#f43f5e', 'gasto'],
   ['c-educacion', 'Educación', '📚', '#0ea5e9', 'gasto'],
+  ['c-ropa', 'Ropa', '👕', '#a855f7', 'gasto'],
+  ['c-cuidado', 'Cuidado personal', '💇', '#f472b6', 'gasto'],
+  ['c-mascotas', 'Mascotas', '🐶', '#b45309', 'gasto'],
+  ['c-deudas', 'Deudas y créditos', '💳', '#dc2626', 'gasto'],
+  ['c-hogar', 'Hogar y mantenimiento', '🛠️', '#78716c', 'gasto'],
+  ['c-deporte', 'Deporte y gimnasio', '🏋️', '#0891b2', 'gasto'],
+  ['c-seguros', 'Seguros', '🛡️', '#4f46e5', 'gasto'],
+  ['c-regalo-g', 'Regalos', '🎁', '#db2777', 'gasto'],
   ['c-otros-g', 'Otros gastos', '📦', '#64748b', 'gasto'],
   ['c-salario', 'Salario', '💼', '#16a34a', 'ingreso'],
   ['c-freelance', 'Freelance', '💻', '#0d9488', 'ingreso'],
   ['c-inversion', 'Inversiones', '📈', '#2563eb', 'ingreso'],
   ['c-regalo', 'Regalos', '🎁', '#d946ef', 'ingreso'],
+  ['c-primas', 'Primas y bonos', '🎉', '#15803d', 'ingreso'],
+  ['c-ventas', 'Ventas', '🏷️', '#ea580c', 'ingreso'],
+  ['c-reembolsos', 'Reembolsos', '↩️', '#0284c7', 'ingreso'],
+  ['c-cesantias', 'Cesantías', '🧳', '#7c3aed', 'ingreso'],
   ['c-otros-i', 'Otros ingresos', '💰', '#65a30d', 'ingreso'],
 ].map(([id, nombre, icono, color, tipo]) => ({ id, nombre, icono, color, tipo }));
+
+/** Ids de las categorías por defecto agregadas en la versión de esquema 2 (ver MIGRATIONS en schema.js). */
+export const CATEGORIAS_V2 = [
+  'c-ropa', 'c-cuidado', 'c-mascotas', 'c-deudas', 'c-hogar', 'c-deporte', 'c-seguros', 'c-regalo-g',
+  'c-primas', 'c-ventas', 'c-reembolsos', 'c-cesantias',
+];
+
+/** "Otros" de cada tipo: las categorías nuevas se insertan antes de estas. */
+export const CATEGORIA_OTROS = { gasto: 'c-otros-g', ingreso: 'c-otros-i' };

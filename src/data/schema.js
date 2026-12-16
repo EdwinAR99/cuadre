@@ -3,7 +3,7 @@
  * Lo usan tanto la carga inicial como la restauración de respaldos.
  * Sin dependencias de plataforma, para poder probarlo en Node.
  */
-import { CATEGORIAS } from './constants.js';
+import { CATEGORIAS, CATEGORIAS_V2, CATEGORIA_OTROS } from './constants.js';
 
 const ARRAYS = ['accounts', 'categories', 'transactions', 'scheduled', 'goals'];
 const OBJECTS = ['settings', 'notified'];
@@ -22,6 +22,27 @@ function fillDefaults(s) {
   return s;
 }
 
+/** Nombre comparable: minúsculas, sin tildes ni espacios sobrantes. */
+const normName = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+
+/**
+ * Agrega las categorías por defecto de la versión 2 que falten, cada una antes del "Otros" de su
+ * tipo (o al final si ya no existe). Omite las que ya están por id o por nombre del mismo tipo, y
+ * no toca las categorías existentes. Modifica y devuelve `s`.
+ */
+function addCategoriesV2(s) {
+  if (!Array.isArray(s.categories)) return s; // sin categorías: fillDefaults pone la lista completa
+  const cats = s.categories;
+  for (const id of CATEGORIAS_V2) {
+    const nueva = CATEGORIAS.find((c) => c.id === id);
+    const existe = cats.some((c) => c?.id === id || (c?.tipo === nueva.tipo && normName(c.nombre) === normName(nueva.nombre)));
+    if (existe) continue;
+    const otros = cats.findIndex((c) => c?.id === CATEGORIA_OTROS[nueva.tipo]);
+    cats.splice(otros >= 0 ? otros : cats.length, 0, { ...nueva });
+  }
+  return s;
+}
+
 /**
  * MIGRATIONS[n] lleva los datos de la versión n a la n + 1. Cada paso recibe el estado y
  * devuelve el estado migrado. Para agregar una versión, agregar un paso al final: nunca
@@ -30,6 +51,8 @@ function fillDefaults(s) {
 export const MIGRATIONS = [
   // 0 → 1: datos anteriores al número de versión; misma forma, solo se completan valores por defecto.
   fillDefaults,
+  // 1 → 2: nuevas categorías por defecto de gasto e ingreso.
+  addCategoriesV2,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

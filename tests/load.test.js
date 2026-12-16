@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { store, load, replaceUnreadable, createEmpty, clearAll, upsert } from '../src/data/store.js';
 import { createSeed } from './fixtures/seed.js';
-import { MIGRATIONS } from '../src/data/schema.js';
+import { MIGRATIONS, SCHEMA_VERSION } from '../src/data/schema.js';
 import { REF } from './helpers.js';
 
 const KEY = 'cuadre-datos';
@@ -54,17 +54,17 @@ describe('load: casos válidos', () => {
     expect(s.categories.length).toBeGreaterThan(0);
     expect(s.settings).toMatchObject({ moneda: 'COP', tema: 'sistema' });
     expect(JSON.parse(ls.data.get(KEY))).toEqual(s);
-    expect(s.schemaVersion).toBe(1);
+    expect(s.schemaVersion).toBe(SCHEMA_VERSION);
     expect(ls.data.has(PRE_KEY)).toBe(false);
   });
 
-  it('datos v0 válidos se migran, se guardan con schemaVersion 1 y dejan la copia previa exacta', () => {
+  it('datos v0 válidos se migran, se guardan con la versión actual y dejan la copia previa exacta', () => {
     const raw = v0Text();
     usar({ [KEY]: raw });
     expect(load()).toEqual({ ok: true });
 
     const guardado = JSON.parse(ls.data.get(KEY));
-    expect(guardado.schemaVersion).toBe(1);
+    expect(guardado.schemaVersion).toBe(SCHEMA_VERSION);
     const { schemaVersion, ...resto } = guardado;
     expect(resto).toEqual(JSON.parse(raw));
     expect(ls.data.get(PRE_KEY)).toBe(raw);
@@ -72,8 +72,8 @@ describe('load: casos válidos', () => {
     expect(ls.writes).toEqual([PRE_KEY, KEY]);
   });
 
-  it('datos v1 se cargan sin escribir nada ni dejar copia', () => {
-    const raw = JSON.stringify({ ...createSeed(REF), schemaVersion: 1 });
+  it('datos de la versión actual se cargan sin escribir nada ni dejar copia', () => {
+    const raw = JSON.stringify({ ...createSeed(REF), schemaVersion: SCHEMA_VERSION });
     usar({ [KEY]: raw });
     expect(load()).toEqual({ ok: true });
     expect(store.state.accounts).toHaveLength(JSON.parse(raw).accounts.length);
@@ -85,7 +85,7 @@ describe('load: casos válidos', () => {
     const raw = v0Text();
     usar({ [KEY]: raw }).failOn = PRE_KEY;
     expect(load()).toEqual({ ok: true });
-    expect(store.state.schemaVersion).toBe(1);
+    expect(store.state.schemaVersion).toBe(SCHEMA_VERSION);
     expect(ls.data.get(KEY)).toBe(raw);
     expect(ls.writes).toEqual([]);
   });
@@ -149,8 +149,8 @@ describe('load: clave anterior (gestor-gastos-demo-v1)', () => {
     expect(ls.writes).not.toContain(LEGACY_KEY);
   });
 
-  it('datos v1 solo en la clave anterior también se copian a la nueva', () => {
-    const raw = JSON.stringify({ ...createSeed(REF), schemaVersion: 1 });
+  it('datos de la versión actual solo en la clave anterior también se copian a la nueva', () => {
+    const raw = JSON.stringify({ ...createSeed(REF), schemaVersion: SCHEMA_VERSION });
     usar({ [LEGACY_KEY]: raw });
     expect(load()).toEqual({ ok: true });
     expect(ls.writes).toEqual([KEY]);
@@ -159,7 +159,7 @@ describe('load: clave anterior (gestor-gastos-demo-v1)', () => {
   });
 
   it('con datos en ambas claves se usa la nueva y la anterior se ignora', () => {
-    const nueva = JSON.stringify({ accounts: [{ id: 'n', nombre: 'Nueva' }], transactions: [], schemaVersion: 1 });
+    const nueva = JSON.stringify({ accounts: [{ id: 'n', nombre: 'Nueva' }], transactions: [], schemaVersion: SCHEMA_VERSION });
     const vieja = v0Text();
     usar({ [KEY]: nueva, [LEGACY_KEY]: vieja });
     expect(load()).toEqual({ ok: true });
@@ -199,7 +199,7 @@ describe('replaceUnreadable', () => {
     expect(ls.data.get(BAD_KEY)).toBe(RAW);
     expect(ls.writes).toEqual([BAD_KEY, KEY]);
     const guardado = JSON.parse(ls.data.get(KEY));
-    expect(guardado.schemaVersion).toBe(1);
+    expect(guardado.schemaVersion).toBe(SCHEMA_VERSION);
     expect(guardado.accounts[0].nombre).toBe('Efectivo');
 
     // En el siguiente inicio la app arranca normal.
@@ -210,7 +210,7 @@ describe('replaceUnreadable', () => {
     usar({ [KEY]: RAW });
     load();
     expect(replaceUnreadable(createSeed(REF))).toEqual({ ok: true });
-    expect(JSON.parse(ls.data.get(KEY)).schemaVersion).toBe(1);
+    expect(JSON.parse(ls.data.get(KEY)).schemaVersion).toBe(SCHEMA_VERSION);
   });
 
   it('si la copia falla, no escribe nada', () => {
@@ -249,6 +249,6 @@ describe('clearAll', () => {
     expect(s.goals).toEqual([]);
     expect(s.settings.moneda).toBe('USD');
     expect(s.categories.some((c) => c.id === 'c-mia')).toBe(true);
-    expect(s.schemaVersion).toBe(1);
+    expect(s.schemaVersion).toBe(SCHEMA_VERSION);
   });
 });

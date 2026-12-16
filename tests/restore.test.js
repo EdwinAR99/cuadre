@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { store, save, restoreFrom, undoRestore, hasRestoreSnapshot, upsert } from '../src/data/store.js';
 import { loadEmpty, loadSeed } from './helpers.js';
+import { SCHEMA_VERSION } from '../src/data/schema.js';
+import { CATEGORIAS_V2 } from '../src/data/constants.js';
 
 const KEY = 'cuadre-datos';
 const SNAPSHOT_KEY = `${KEY}:antes-de-restaurar`;
@@ -63,12 +65,24 @@ describe('restoreFrom', () => {
     expect(store.state.goals).toEqual([]); // completado por migrate
   });
 
-  it('un respaldo sin versión de esquema se restaura y guarda con schemaVersion 1', () => {
+  it('un respaldo sin versión de esquema se restaura y guarda con la versión actual', () => {
     const respaldo = seedBackup();
     delete respaldo.schemaVersion;
     expect(restoreFrom(respaldo)).toEqual({ ok: true });
-    expect(store.state.schemaVersion).toBe(1);
-    expect(JSON.parse(ls.getItem(KEY)).schemaVersion).toBe(1);
+    expect(store.state.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(JSON.parse(ls.getItem(KEY)).schemaVersion).toBe(SCHEMA_VERSION);
+  });
+
+  it('un respaldo v1 recibe las categorías por defecto nuevas sin perder las suyas', () => {
+    const respaldo = seedBackup();
+    respaldo.schemaVersion = 1;
+    respaldo.categories = respaldo.categories.filter((c) => !CATEGORIAS_V2.includes(c.id));
+    respaldo.categories.push({ id: 'u1', nombre: 'Viajes', icono: '✈️', color: '#000', tipo: 'gasto' });
+    expect(restoreFrom(respaldo)).toEqual({ ok: true });
+    const cats = store.state.categories.map((c) => c.id);
+    expect(CATEGORIAS_V2.every((id) => cats.includes(id))).toBe(true);
+    expect(cats).toContain('u1');
+    expect(store.state.transactions).toHaveLength(respaldo.transactions.length);
   });
 
   it('si la migración falla, informa el error y no toca nada', () => {
