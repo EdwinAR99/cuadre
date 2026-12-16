@@ -19,7 +19,7 @@ export function openScheduledForm(sc) {
   const { accounts } = store.state;
   if (!accounts.length) { toast('Primero crea una cuenta'); return; }
   const s = sc ? { ...sc } : {
-    nombre: '', tipo: 'gasto', monto: '', cuentaId: accounts[0].id, categoriaId: 'c-subs', frecuencia: 'mensual',
+    nombre: '', tipo: 'gasto', monto: '', cuentaId: '', categoriaId: 'c-subs', frecuencia: 'mensual',
     proximaFecha: iso(addDays(today(), 1)), diasAviso: 2, autoRegistrar: false, activo: true,
   };
   let tipo = s.tipo;
@@ -30,7 +30,7 @@ export function openScheduledForm(sc) {
       ${amountFieldHTML(s.monto)}
       <label>Nombre<input name="nombre" required maxlength="40" placeholder="Ej. Streaming, gimnasio, salario…" value="${esc(s.nombre)}"></label>
       <div class="grid2">
-        <label>Cuenta<select name="cuentaId">${accountOptions(s.cuentaId)}</select></label>
+        <label>Cuenta<select name="cuentaId">${accountOptions(s.cuentaId, 'Elige una cuenta')}</select></label>
         <label>Categoría<select name="categoriaId" id="sc-cat">${categoryOptions(tipo, s.categoriaId)}</select></label>
       </div>
       <div class="grid2">
@@ -61,6 +61,7 @@ export function openScheduledForm(sc) {
       const nombre = form.nombre.value.trim();
       if (monto <= 0) return toast('Ingresa un monto mayor a 0');
       if (!nombre) return toast('Escribe un nombre');
+      if (!form.cuentaId.value) return toast('Elige una cuenta');
       if (!form.proximaFecha.value) return toast('Elige la próxima fecha');
       upsert('scheduled', {
         ...sc, nombre, tipo, monto, cuentaId: form.cuentaId.value, categoriaId: form.categoriaId.value,

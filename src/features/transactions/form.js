@@ -32,7 +32,8 @@ export function openTransactionForm(tx, defaults = {}) {
   if (tx?.tipo === 'meta') { toast('Los aportes a metas se gestionan desde Metas'); navigate('metas'); return; }
   if (!accounts.length) { toast('Primero crea una cuenta'); openAccountForm(); return; }
 
-  const t = tx ? { ...tx } : { tipo: 'gasto', monto: '', cuentaId: accounts[0].id, categoriaId: '', fecha: todayISO(), nota: '', ...defaults };
+  // Un movimiento nuevo empieza sin cuenta: el usuario debe elegirla (evita que todo caiga en la primera cuenta).
+  const t = tx ? { ...tx } : { tipo: 'gasto', monto: '', cuentaId: '', categoriaId: '', fecha: todayISO(), nota: '', ...defaults };
   let tipo = t.tipo;
   let cat = t.categoriaId;
   const dest = t.cuentaDestinoId || (accounts.find((a) => a.id !== t.cuentaId) || accounts[0]).id;
@@ -41,7 +42,7 @@ export function openTransactionForm(tx, defaults = {}) {
     <form class="form" id="f-tx" novalidate>
       ${segmentedHTML('tx-tipo', TIPOS, tipo)}
       ${amountFieldHTML(t.monto, { autoOpen: !tx })}
-      <label><span class="lbl-acc">Cuenta</span><select name="cuentaId">${accountOptions(t.cuentaId)}</select></label>
+      <label><span class="lbl-acc">Cuenta</span><select name="cuentaId">${accountOptions(t.cuentaId, 'Elige una cuenta')}</select></label>
       <label class="only-transfer">Cuenta destino<select name="cuentaDestinoId">${accountOptions(dest)}</select></label>
       <div class="field only-cat">Categoría<div class="cat-grid" id="cat-grid"></div></div>
       <div class="grid2">
@@ -85,6 +86,7 @@ export function openTransactionForm(tx, defaults = {}) {
       const fd = new FormData(form);
       const monto = toNumber(fd.get('monto'));
       if (monto <= 0) return toast('Ingresa un monto mayor a 0');
+      if (!fd.get('cuentaId')) return toast(tipo === 'transferencia' ? 'Elige la cuenta origen' : 'Elige una cuenta');
       if (!fd.get('fecha')) return toast('Elige una fecha');
       const obj = { ...tx, tipo, monto, cuentaId: fd.get('cuentaId'), fecha: fd.get('fecha'), nota: String(fd.get('nota') || '').trim() };
       if (tipo === 'transferencia') {
