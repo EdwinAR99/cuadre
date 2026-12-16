@@ -181,6 +181,26 @@ Sin `--no-git-tag-version`, `npm version` además crea un commit y una etiqueta 
 
 </details>
 
+<details>
+<summary><b>🚢 Publicar un release en GitHub</b></summary>
+
+<br>
+
+Al subir una etiqueta `vX.Y.Z`, el workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) corre las pruebas, compila el APK y publica un release con el archivo `cuadre-vX.Y.Z.apk` y notas generadas a partir de los PR.
+
+```bash
+# con la versión nueva ya en package.json y fusionada en master
+git switch master && git pull
+git tag v1.7.0
+git push origin v1.7.0
+```
+
+- La etiqueta debe coincidir con `"version"` de `package.json`; si no, el workflow falla sin publicar nada.
+- El APK se firma con tu `debug.keystore`, guardado en el secret `DEBUG_KEYSTORE_BASE64` del repositorio, así que se instala **encima** de la app sin perder datos. Si cambias de llave, actualiza el secret:
+  `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore")) | gh secret set DEBUG_KEYSTORE_BASE64`
+
+</details>
+
 ---
 
 ## 💾 Respaldo de tus datos
