@@ -1,15 +1,88 @@
+<div align="center">
+
+<img src="public/icon.svg" alt="Logo de Cuadre" width="120" height="120" />
+
 # Cuadre
 
-App móvil para llevar tus gastos, ingresos, varias cuentas, cobros programados con recordatorios, metas de ahorro y presupuestos por rango de fechas.
-Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **APK de Android con Capacitor**.
+### Tus cuentas claras, en el bolsillo 💸
 
-## Comandos
+App móvil para llevar **gastos, ingresos, varias cuentas, cobros programados con recordatorios, metas de ahorro y presupuestos**, sin servidores ni registros: todo vive en tu teléfono.
+
+![Versión](https://img.shields.io/badge/versión-1.6.0-5b5bd6?style=for-the-badge)
+![Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Privado](https://img.shields.io/badge/datos-100%25_locales-8b6cf0?style=for-the-badge&logo=letsencrypt&logoColor=white)
+
+![JavaScript](https://img.shields.io/badge/JavaScript-ES_modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Capacitor](https://img.shields.io/badge/Capacitor-8-119EFF?style=flat-square&logo=capacitor&logoColor=white)
+![Chart.js](https://img.shields.io/badge/Chart.js-4-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-pruebas-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+
+[Funciones](#-funciones) · [Empezar](#-empezar-en-30-segundos) · [Instalar en Android](#-instalar-en-tu-teléfono-android) · [Respaldos](#-respaldo-de-tus-datos) · [Arquitectura](#️-arquitectura)
+
+</div>
+
+---
+
+## ✨ Funciones
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📊 Inicio y reportes
+Saldo total, resumen del periodo y gráficas por categoría y en el tiempo con **Chart.js**.
+
+### 💳 Varias cuentas
+Efectivo, banco, tarjetas… cada una con su saldo, moneda (COP, MXN, USD, EUR) y color.
+
+### 🧾 Movimientos
+Gastos, ingresos y transferencias con categorías, filtros y búsqueda. Los montos aceptan expresiones como `12000+3500`.
+
+### 📅 Calendario
+Ve día a día lo que entró, lo que salió y lo que viene.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔔 Cobros programados
+Arriendo, servicios, suscripciones… con **recordatorios nativos** a las 9:00 a. m., aunque la app esté cerrada.
+
+### 🎯 Metas de ahorro
+Define un objetivo, registra aportes y mira tu progreso.
+
+### 🧮 Presupuestos
+Por rango de fechas, con lo gastado, lo que queda y el **ritmo de gasto**.
+
+### 🛟 Respaldos a prueba de errores
+Exporta, restaura, deshaz la restauración y recupera datos dañados sin perder nada.
+
+</td>
+</tr>
+</table>
+
+> 🌗 Tema claro, oscuro o el del sistema · 📴 Funciona sin internet · 🔒 Sin cuentas ni nube
+
+---
+
+## 🚀 Empezar en 30 segundos
+
+```bash
+npm install     # instala las dependencias
+npm run dev     # abre http://localhost:5173 con recarga en vivo
+npm test        # corre las pruebas unitarias
+```
+
+<details>
+<summary><b>📜 Todos los comandos</b></summary>
+
+<br>
 
 | Comando | Qué hace |
 |---|---|
 | `npm install` | Instala las dependencias |
 | `npm run dev` | Servidor de desarrollo con recarga en vivo (http://localhost:5173) |
-| `npm test` | Pruebas unitarias (Vitest) de fechas, finanzas y programados |
+| `npm test` | Pruebas unitarias (Vitest) de fechas, finanzas, programados, presupuestos, respaldos y migraciones |
 | `npm run build` | Compila la versión web en `dist/` |
 | `npm run preview` | Sirve la versión compilada |
 | `npm run icons` | Regenera los íconos y el splash de Android desde `scripts/make-icons.mjs` |
@@ -18,9 +91,23 @@ Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **A
 | `npm run android:apk` | Compila y genera el APK de depuración |
 | `npm run android:install` | Compila el APK y lo instala en el teléfono conectado por USB |
 
-## Instalar en tu teléfono Android
+</details>
 
-### 1. Preparar el computador (solo la primera vez)
+---
+
+## 📱 Instalar en tu teléfono Android
+
+```mermaid
+flowchart LR
+    A["🖥️ Preparar el<br/>computador"] --> B["📱 Preparar el<br/>teléfono"]
+    B --> C["⚙️ Generar e<br/>instalar el APK"]
+    C --> D["🎉 Primer uso"]
+```
+
+<details>
+<summary><b>1️⃣ Preparar el computador</b> (solo la primera vez)</summary>
+
+<br>
 
 1. Instala **Android Studio**: https://developer.android.com/studio
    Ábrelo una vez y completa el asistente, que descarga el Android SDK.
@@ -30,7 +117,12 @@ Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **A
    - Java: Android Studio trae su propio JDK. Si Gradle no lo encuentra, define `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr`.
 3. Cierra y vuelve a abrir la terminal. Comprueba que todo funciona con `adb version`.
 
-### 2. Preparar el teléfono
+</details>
+
+<details>
+<summary><b>2️⃣ Preparar el teléfono</b></summary>
+
+<br>
 
 **Opción A, por USB (recomendada):**
 1. Ajustes → Acerca del teléfono → toca 7 veces "Número de compilación" para activar las Opciones de desarrollador.
@@ -40,7 +132,12 @@ Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **A
 
 **Opción B, sin cable:** copia el APK al teléfono (por ejemplo por Drive o WhatsApp), ábrelo y permite "Instalar apps de origen desconocido".
 
-### 3. Generar e instalar el APK
+</details>
+
+<details open>
+<summary><b>3️⃣ Generar e instalar el APK</b></summary>
+
+<br>
 
 ```bash
 npm run android:install   # compila el APK y lo instala en el teléfono conectado (opción A)
@@ -50,7 +147,27 @@ npm run android:apk       # solo genera android/app/build/outputs/apk/debug/app-
 La primera compilación tarda unos minutos porque Gradle descarga sus dependencias.
 También puedes usar `npm run android:open` y pulsar ▶ Run en Android Studio.
 
-### Subir de versión
+> [!TIP]
+> Cada vez que cambies código, vuelve a ejecutar `npm run android:install`: compila y luego instala. Los datos guardados se conservan.
+
+</details>
+
+<details>
+<summary><b>4️⃣ Primer uso en el teléfono</b></summary>
+
+<br>
+
+Una instalación nueva arranca **vacía**: una cuenta "Efectivo" con saldo 0, sin movimientos, programados ni metas, con las categorías por defecto. Si ya tienes un respaldo, restáuralo desde **Más → Ajustes → Datos**.
+
+Ve a **Más → Ajustes → Notificaciones**, activa "Recordatorios de cobros" y acepta el permiso.
+Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso antes del vencimiento y el mismo día del vencimiento. Llegan aunque la app esté cerrada y se restauran si reinicias el teléfono.
+
+</details>
+
+<details>
+<summary><b>🔢 Subir de versión</b></summary>
+
+<br>
 
 La versión se define en un solo lugar: `"version"` de `package.json`. De ahí la toman Android (`versionName`, y `versionCode` = mayor × 10000 + menor × 100 + parche, por ejemplo 1.3.0 → 10300) y la pantalla "Acerca de".
 
@@ -62,38 +179,42 @@ npm run android:install                  # compila el APK con la versión nueva 
 
 Sin `--no-git-tag-version`, `npm version` además crea un commit y una etiqueta de git. La menor y el parche deben ser como máximo 99.
 
-### 4. Primer uso en el teléfono
+</details>
 
-Una instalación nueva arranca **vacía**: una cuenta "Efectivo" con saldo 0, sin movimientos, programados ni metas, con las categorías por defecto. Si ya tienes un respaldo, restáuralo desde **Más → Ajustes → Datos**.
+---
 
-Ve a **Más → Ajustes → Notificaciones**, activa "Recordatorios de cobros" y acepta el permiso.
-Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso antes del vencimiento y el mismo día del vencimiento. Llegan aunque la app esté cerrada y se restauran si reinicias el teléfono.
+## 💾 Respaldo de tus datos
 
-> Cada vez que cambies código, vuelve a ejecutar `npm run android:install`: compila y luego instala. Los datos guardados se conservan.
+> [!IMPORTANT]
+> Los datos viven **solo en el teléfono**. Haz un respaldo de vez en cuando y siempre antes de instalar una versión nueva. Guárdalo **fuera del teléfono**: si lo pierdes o lo cambias, es la única copia.
 
-## Respaldo de tus datos
-
-Los datos viven solo en el teléfono. Haz un respaldo de vez en cuando y siempre antes de instalar una versión nueva.
-
-- **Exportar:** Más → Ajustes → Datos → **Exportar respaldo**. En Android se abre el menú Compartir: guarda el archivo `cuadre-AAAA-MM-DD.json` en Drive o envíatelo por WhatsApp o correo. En el navegador se descarga.
-- **Restaurar:** Más → Ajustes → Datos → **Restaurar respaldo** → elige el archivo. Verás la fecha del respaldo y cuántas cuentas, movimientos, programados y metas trae. Al confirmar, **reemplaza** todos tus datos actuales; no los mezcla. También acepta los archivos exportados con el nombre anterior de la app (`gestor-gastos-….json`).
-- **Deshacer:** antes de restaurar, la app guarda una copia de lo que tenías. Si te equivocaste de archivo, usa **Deshacer restauración** en la misma sección. Solo se guarda la copia de la última restauración.
+| | Acción | Cómo |
+|:-:|---|---|
+| 📤 | **Exportar** | Más → Ajustes → Datos → **Exportar respaldo**. En Android se abre el menú Compartir: guarda el archivo `cuadre-AAAA-MM-DD.json` en Drive o envíatelo por WhatsApp o correo. En el navegador se descarga. |
+| 📥 | **Restaurar** | Más → Ajustes → Datos → **Restaurar respaldo** → elige el archivo. Verás la fecha del respaldo y cuántas cuentas, movimientos, programados y metas trae. Al confirmar, **reemplaza** todos tus datos actuales; no los mezcla. También acepta los archivos exportados con el nombre anterior de la app (`gestor-gastos-….json`). |
+| ↩️ | **Deshacer** | Antes de restaurar, la app guarda una copia de lo que tenías. Si te equivocaste de archivo, usa **Deshacer restauración** en la misma sección. Solo se guarda la copia de la última restauración. |
 
 Al restaurar, los respaldos de versiones anteriores se convierten al formato actual. Un respaldo hecho con una versión **más nueva** de la app se rechaza: actualiza la app primero.
 
-Guarda el respaldo **fuera del teléfono**: si pierdes o cambias el teléfono, es la única copia.
+<details>
+<summary><b>🛡️ Para que las actualizaciones no borren los datos</b></summary>
 
-### Para que las actualizaciones no borren los datos
+<br>
 
 Una versión nueva conserva los datos solo si se instala encima de la anterior, con `npm run android:install`, sin desinstalar. Para eso deben mantenerse estas tres cosas:
 
-- **La firma:** el APK de depuración se firma con `%USERPROFILE%\.android\debug.keystore`. Guarda una copia de ese archivo; si se pierde (formatear, cambiar de computador), Android rechaza la actualización y toca desinstalar.
-- **El `appId`** de `capacitor.config.json` (`co.cuadre.app`): si cambia, Android la instala como otra app, con datos vacíos.
-- **La clave de almacenamiento** en `src/data/storage.js` (`cuadre-datos`).
+- 🔑 **La firma:** el APK de depuración se firma con `%USERPROFILE%\.android\debug.keystore`. Guarda una copia de ese archivo; si se pierde (formatear, cambiar de computador), Android rechaza la actualización y toca desinstalar.
+- 🆔 **El `appId`** de `capacitor.config.json` (`co.cuadre.app`): si cambia, Android la instala como otra app, con datos vacíos.
+- 🗝️ **La clave de almacenamiento** en `src/data/storage.js` (`cuadre-datos`).
 
 El nombre visible de la app sí se puede cambiar sin riesgo.
 
-### Pasar los datos desde la app anterior
+</details>
+
+<details>
+<summary><b>🔄 Pasar los datos desde la app anterior ("Gestor de Gastos")</b></summary>
+
+<br>
 
 Hasta la versión 1.2 la app se llamaba "Gestor de Gastos" y tenía otro `appId`. Cuadre se instala como una app aparte que arranca vacía; Android no comparte los datos entre las dos, así que se pasan con un respaldo:
 
@@ -105,7 +226,12 @@ Hasta la versión 1.2 la app se llamaba "Gestor de Gastos" y tenía otro `appId`
 
 En el navegador no hace falta nada: si no hay datos con la clave actual, Cuadre lee los de la clave anterior (`gestor-gastos-demo-v1`) y los guarda con la nueva, sin borrar la anterior.
 
-### Si la app no puede abrir tus datos
+</details>
+
+<details>
+<summary><b>🚑 Si la app no puede abrir tus datos</b></summary>
+
+<br>
 
 Si al iniciar los datos guardados están dañados, son de una versión más nueva de la app (por ejemplo, tras instalar un APK anterior) o no se pueden convertir al formato actual, la app muestra la pantalla **Recuperar datos** en lugar de abrirse. En esa pantalla no se modifica nada hasta que elijas una opción:
 
@@ -114,9 +240,36 @@ Si al iniciar los datos guardados están dañados, son de una versión más nuev
 - **Empezar de cero:** abre la app vacía, después de confirmar.
 - **Reintentar:** solo aparece si no se pudo acceder al almacenamiento; vuelve a cargar la app.
 
-Al restaurar o empezar de cero, el texto original se guarda antes aparte en el dispositivo (clave `:ilegible`, ver [Arquitectura](#arquitectura)).
+Al restaurar o empezar de cero, el texto original se guarda antes aparte en el dispositivo (clave `:ilegible`, ver [Arquitectura](#️-arquitectura)).
 
-## Arquitectura
+</details>
+
+---
+
+## 🏗️ Arquitectura
+
+Hecha con **JavaScript puro (ES modules) + Vite**, empaquetada como **APK de Android con Capacitor**. Sin frameworks de UI.
+
+```mermaid
+flowchart TB
+    F["🧩 features/<br/>vistas y formularios"] --> U["🎨 ui/<br/>componentes"]
+    F --> C["🧭 core/<br/>router · estado UI · tema"]
+    F --> D
+    U --> D["📦 data/<br/>modelo y lógica · sin DOM · con pruebas"]
+    C --> D
+    F --> S["🔌 services/<br/>plataforma · notificaciones · archivos"]
+    S --> W["🌐 Web"]
+    S --> N["🤖 Android (Capacitor)"]
+```
+
+**Reglas de dependencias.** `data/` no conoce el DOM. `ui/` y `features/` usan `data/` y `core/`. `services/` aísla todo lo específico de la plataforma.
+Las vistas exportan `{ title, nav, back?, fab?, render(el) }` y se registran en `main.js`.
+Los botones con `data-action="..."` se resuelven en `ui/actions.js`.
+
+<details>
+<summary><b>📁 Estructura de carpetas</b></summary>
+
+<br>
 
 ```
 index.html                  estructura base de la app (topbar, vista, tabbar, sheet, toast)
@@ -153,9 +306,12 @@ android/                    proyecto nativo generado por Capacitor
 tests/                      pruebas unitarias; fixtures/seed.js son los datos de ejemplo de las pruebas
 ```
 
-**Reglas de dependencias.** `data/` no conoce el DOM. `ui/` y `features/` usan `data/` y `core/`. `services/` aísla todo lo específico de la plataforma.
-Las vistas exportan `{ title, nav, back?, fab?, render(el) }` y se registran en `main.js`.
-Los botones con `data-action="..."` se resuelven en `ui/actions.js`.
+</details>
+
+<details>
+<summary><b>🗄️ Datos guardados y migraciones</b></summary>
+
+<br>
 
 **Datos guardados.** Todo vive en `localStorage`, bajo la clave `cuadre-datos` y tres claves auxiliares derivadas de ella. De cada auxiliar solo se guarda la copia más reciente:
 
@@ -170,8 +326,22 @@ Si `cuadre-datos` no existe, `readRaw()` lee la clave anterior al renombrado, `g
 
 **Carga y migraciones.** `load()` en `store.js` lee el texto guardado y lo valida y migra con `schema.js`. Si no puede (JSON dañado, estructura inválida, esquema más nuevo, migración fallida o almacenamiento inaccesible), no escribe nada y `main.js` muestra la pantalla de recuperación sin iniciar el router ni las notificaciones. Para cambiar el formato de los datos, agrega un paso al final de `MIGRATIONS` en `schema.js` (el paso `n` lleva de la versión `n` a la `n + 1`) y su prueba en `tests/schema.test.js`. Las categorías por defecto de `CATEGORIAS` solo se copian en una instalación nueva: para que una categoría nueva llegue a quien ya tiene datos hace falta un paso de migración (como el `1 → 2`, que agrega las que falten sin restaurar las que el usuario borró). Antes de guardar datos migrados se escribe la copia `:antes-de-migrar`; si esa copia falla, los datos migrados solo se usan en memoria.
 
-## Notas
+</details>
 
-- Los datos se guardan en el almacenamiento local del dispositivo; el WebView de Android los conserva. Ver [Respaldo de tus datos](#respaldo-de-tus-datos).
-- No cambies `appId` en `capacitor.config.json`: la app ya instalada perdería el acceso a sus datos (ver arriba).
+---
+
+## 📝 Notas
+
+> [!WARNING]
+> No cambies `appId` en `capacitor.config.json`: la app ya instalada perdería el acceso a sus datos (ver [arriba](#-respaldo-de-tus-datos)).
+
+- Los datos se guardan en el almacenamiento local del dispositivo; el WebView de Android los conserva.
 - El APK de depuración sirve para instalarlo en tu teléfono. Para Google Play hace falta un *release* firmado (Android Studio → Build → Generate Signed App Bundle).
+
+<div align="center">
+
+<br>
+
+Hecho con 💜 para que las cuentas siempre cuadren.
+
+</div>
