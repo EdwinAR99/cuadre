@@ -1,28 +1,11 @@
 /** Vista Reportes: indicadores y gráficos del periodo (semana / mes / año). */
-import { store, find } from '../../data/store.js';
-import { txIn, totals, totalBalance, bucketTotals } from '../../data/finance.js';
+import { txIn, totals, totalBalance, bucketTotals, expensesByCategory, expensesByAccount } from '../../data/finance.js';
 import { todayISO, diffDays } from '../../utils/date.js';
 import { money, short, esc } from '../../utils/format.js';
 import { periodBarHTML, bindPeriodBar, currentRange } from '../../ui/period-bar.js';
 import { createChart, barConfig, doughnutConfig, areaLineConfig } from '../../ui/charts.js';
 
-const UNKNOWN_CAT = { nombre: 'Sin categoría', color: '#94a3b8', icono: '❔' };
 const EMPTY = '<div class="empty">Sin gastos en este periodo.</div>';
-
-function expensesByCategory(list) {
-  const byCat = {};
-  for (const t of list) if (t.tipo === 'gasto') byCat[t.categoriaId] = (byCat[t.categoriaId] || 0) + t.monto;
-  return Object.entries(byCat)
-    .map(([id, v]) => ({ c: find('categories', id) || UNKNOWN_CAT, v }))
-    .sort((a, b) => b.v - a.v);
-}
-
-function expensesByAccount(list) {
-  return store.state.accounts
-    .map((a) => ({ a, v: list.filter((t) => t.tipo === 'gasto' && t.cuentaId === a.id).reduce((s, t) => s + t.monto, 0) }))
-    .filter((x) => x.v > 0)
-    .sort((a, b) => b.v - a.v);
-}
 
 export default {
   title: 'Reportes',

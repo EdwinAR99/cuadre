@@ -1,8 +1,9 @@
 /** Formulario de movimiento: gasto, ingreso o transferencia. */
 import { store, upsert } from '../../data/store.js';
+import { activeOn, budgetSpent } from '../../data/budgets.js';
 import { removeTransaction } from '../../data/scheduled.js';
 import { todayISO, shortDate } from '../../utils/date.js';
-import { esc, toNumber } from '../../utils/format.js';
+import { esc, toNumber, money } from '../../utils/format.js';
 import { render, navigate } from '../../core/router.js';
 import { openSheet, closeSheet, confirmSheet, toast } from '../../ui/sheet.js';
 import { accountOptions, segmentedHTML, bindSegmented, amountFieldHTML } from '../../ui/form-controls.js';
@@ -49,6 +50,7 @@ export function openTransactionForm(tx, defaults = {}) {
         <label>Fecha<input type="date" name="fecha" required value="${t.fecha}"></label>
         <label>Nota<input name="nota" maxlength="60" placeholder="Opcional" value="${esc(t.nota)}"></label>
       </div>
+      <label id="budget-field" style="display:none">Presupuesto<select name="presupuestoId"></select></label>
       <button class="btn primary block" type="submit">${tx ? 'Guardar cambios' : 'Agregar movimiento'}</button>
       ${tx ? '<button type="button" class="btn danger-ghost block" id="tx-del">Eliminar movimiento</button>' : ''}
     </form>`;
@@ -57,6 +59,23 @@ export function openTransactionForm(tx, defaults = {}) {
     const form = body.querySelector('#f-tx');
     const grid = body.querySelector('#cat-grid');
     const lblAcc = body.querySelector('.lbl-acc');
+    const budgetField = body.querySelector('#budget-field');
+    const budgetSel = form.presupuestoId;
+    let presupuesto = t.presupuestoId || '';
+
+    // Solo gastos, y solo los presupuestos activos en la fecha del gasto ("Ninguno" por defecto).
+    const drawBudgets = () => {
+      const opts = tipo === 'gasto' && form.fecha.value ? activeOn(form.fecha.value) : [];
+      if (!opts.some((b) => b.id === presupuesto)) presupuesto = '';
+      budgetField.style.display = opts.length ? '' : 'none';
+      budgetSel.innerHTML = '<option value="">Ninguno</option>' + opts.map((b) => {
+        const queda = b.monto - budgetSpent(b);
+        const estado = queda >= 0 ? `quedan ${money(queda)}` : `excedido por ${money(-queda)}`;
+        return `<option value="${b.id}" ${b.id === presupuesto ? 'selected' : ''}>${b.icono} ${esc(b.nombre)} · ${estado}</option>`;
+      }).join('');
+    };
+    budgetSel.addEventListener('change', () => { presupuesto = budgetSel.value; });
+    form.fecha.addEventListener('change', drawBudgets);
 
     const drawCats = () => {
       const cats = categories.filter((c) => c.tipo === tipo);
@@ -70,6 +89,7 @@ export function openTransactionForm(tx, defaults = {}) {
       form.classList.toggle('is-ingreso', tipo === 'ingreso');
       lblAcc.textContent = ACC_LABEL[tipo];
       if (tipo !== 'transferencia') drawCats();
+      drawBudgets();
     };
 
     grid.addEventListener('click', (e) => {
@@ -97,6 +117,8 @@ export function openTransactionForm(tx, defaults = {}) {
         obj.categoriaId = cat;
         delete obj.cuentaDestinoId;
       }
+      // undefined (no delete): upsert mezcla con el guardado, así se quita una asignación anterior.
+      obj.presupuestoId = (tipo === 'gasto' && presupuesto) || undefined;
       upsert('transactions', obj);
       closeSheet();
       toast(tx ? 'Movimiento actualizado' : SAVED_MSG[tipo]);

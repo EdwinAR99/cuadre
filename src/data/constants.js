@@ -20,6 +20,8 @@ export const COLORES = ['#5b5bd6', '#0d9488', '#e11d48', '#d97706', '#0ea5e9', '
 
 export const MONEDAS = [['COP', 'Peso colombiano'], ['MXN', 'Peso mexicano'], ['USD', 'Dólar'], ['EUR', 'Euro']];
 
+export const EMOJIS_PRESUPUESTO = ['🛒', '🏖️', '✈️', '🎄', '🍽️', '🎉', '🏠', '🚗', '🎓', '💊', '🎁', '👕'];
+
 export const EMOJIS_META = ['🏖️', '🛟', '💻', '🚗', '🏠', '🎓', '💍', '✈️', '📱', '🎸', '🐶', '🎁'];
 
 export const CATEGORIAS = [

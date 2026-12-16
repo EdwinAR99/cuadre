@@ -1,6 +1,6 @@
 # Cuadre
 
-App móvil para llevar tus gastos, ingresos, varias cuentas, cobros programados con recordatorios y metas de ahorro.
+App móvil para llevar tus gastos, ingresos, varias cuentas, cobros programados con recordatorios, metas de ahorro y presupuestos por rango de fechas.
 Está hecha con **JavaScript puro (ES modules) + Vite**, y se empaqueta como **APK de Android con Capacitor**.
 
 ## Comandos
@@ -134,6 +134,7 @@ src/
     finance.js              saldos, totales, agrupación por periodo
     scheduled.js            programados: avanzar, pagar, proyectar, alertas
     goals.js                metas: aportes y progreso
+    budgets.js              presupuestos: estado, gastado, ritmo de gasto, duplicar, desvincular
     constants.js            catálogos (categorías, monedas, colores)
   services/                 integración con la plataforma
     platform.js             ¿web o nativo?
@@ -144,7 +145,7 @@ src/
     sheet.js  rows.js  charts.js  period-bar.js  form-controls.js  bell.js  actions.js
     restore-picker.js       elegir un respaldo y confirmar (Ajustes y recuperación)
   features/<funcionalidad>/ vista (view.js) y formularios de cada sección
-    dashboard  transactions  calendar  reports  goals  accounts  scheduled  settings  recovery
+    dashboard  transactions  calendar  reports  goals  budgets  accounts  scheduled  settings  recovery
   styles/                   tokens · base · layout · components · features
 public/                     icono, manifest y service worker (PWA)
 scripts/make-icons.mjs      genera las imágenes de resources/

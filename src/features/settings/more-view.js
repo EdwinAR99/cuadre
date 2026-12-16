@@ -1,6 +1,8 @@
 /** Vista Más: menú de secciones secundarias. */
 import { store } from '../../data/store.js';
 import { totalBalance } from '../../data/finance.js';
+import { activeOn } from '../../data/budgets.js';
+import { todayISO } from '../../utils/date.js';
 import { money } from '../../utils/format.js';
 import { isNative } from '../../services/platform.js';
 
@@ -14,11 +16,13 @@ export default {
   render(el) {
     const { accounts, scheduled } = store.state;
     const activos = scheduled.filter((s) => s.activo).length;
+    const presupuestosActivos = activeOn(todayISO()).length;
     const where = isNative() ? 'en este teléfono' : 'en este navegador';
     el.innerHTML = `
       <div class="card list">
         ${item('#/cuentas', '🏦', '#5b5bd6', 'Cuentas', `${accounts.length} cuentas · ${money(totalBalance())}`)}
         ${item('#/programados', '🔁', '#8e4ec6', 'Cobros programados', `${activos} activos · suscripciones y pagos fijos`)}
+        ${item('#/presupuestos', '💰', '#16a34a', 'Presupuestos', `${presupuestosActivos} activo${presupuestosActivos === 1 ? '' : 's'} · cuánto gastar entre dos fechas`)}
         ${item('#/reportes', '📊', '#0d9488', 'Reportes y gráficos', 'Semana, mes y año')}
         ${item('#/ajustes', '⚙️', '#64748b', 'Ajustes', 'Tema, moneda, notificaciones y categorías')}
       </div>

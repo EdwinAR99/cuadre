@@ -23,6 +23,8 @@ import accounts from './features/accounts/view.js';
 import scheduled from './features/scheduled/view.js';
 import settings from './features/settings/view.js';
 import more from './features/settings/more-view.js';
+import budgets from './features/budgets/view.js';
+import budgetDetail from './features/budgets/detail.js';
 
 registerViews({
   inicio: dashboard,
@@ -34,6 +36,8 @@ registerViews({
   programados: scheduled,
   ajustes: settings,
   mas: more,
+  presupuestos: budgets,
+  presupuesto: budgetDetail,
 });
 setDefaultFab(() => openTransactionForm());
 

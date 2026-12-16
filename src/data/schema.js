@@ -5,7 +5,7 @@
  */
 import { CATEGORIAS, CATEGORIAS_V2, CATEGORIA_OTROS } from './constants.js';
 
-const ARRAYS = ['accounts', 'categories', 'transactions', 'scheduled', 'goals'];
+const ARRAYS = ['accounts', 'categories', 'transactions', 'scheduled', 'goals', 'budgets'];
 const OBJECTS = ['settings', 'notified'];
 
 export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -17,6 +17,7 @@ function fillDefaults(s) {
   s.transactions ||= [];
   s.scheduled ||= [];
   s.goals ||= [];
+  s.budgets ||= [];
   s.settings = { moneda: 'COP', tema: 'sistema', notificaciones: false, ...s.settings };
   s.notified ||= {};
   return s;
@@ -53,6 +54,8 @@ export const MIGRATIONS = [
   fillDefaults,
   // 1 → 2: nuevas categorías por defecto de gasto e ingreso.
   addCategoriesV2,
+  // 2 → 3: presupuestos (colección nueva, vacía). Los gastos existentes quedan sin presupuesto.
+  (s) => { s.budgets ||= []; return s; },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

@@ -8,8 +8,8 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const normalizar = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 describe('upgrade', () => {
-  it('la versión actual es 2, con un paso por versión', () => {
-    expect(SCHEMA_VERSION).toBe(2);
+  it('la versión actual es 3, con un paso por versión', () => {
+    expect(SCHEMA_VERSION).toBe(3);
     expect(MIGRATIONS).toHaveLength(SCHEMA_VERSION);
   });
 
@@ -18,7 +18,7 @@ describe('upgrade', () => {
     const r = upgrade(clone(v0));
     expect(r.schemaVersion).toBe(SCHEMA_VERSION);
     const { schemaVersion, ...resto } = r;
-    expect(resto).toEqual(v0);
+    expect(resto).toEqual({ ...v0, budgets: [] });
   });
 
   it('completa colecciones y ajustes que falten, conservando los existentes', () => {
@@ -70,7 +70,7 @@ describe('migración 1 → 2: categorías por defecto nuevas', () => {
   it('agrega las 12 nuevas antes de "Otros", en el orden del catálogo', () => {
     expect(ORIGINALES).toHaveLength(16);
     const r = upgrade(v1());
-    expect(r.schemaVersion).toBe(2);
+    expect(r.schemaVersion).toBe(SCHEMA_VERSION);
     expect(r.categories).toHaveLength(28);
     expect(ids(r, 'gasto')).toEqual(CATEGORIAS.filter((c) => c.tipo === 'gasto').map((c) => c.id));
     expect(ids(r, 'ingreso')).toEqual(CATEGORIAS.filter((c) => c.tipo === 'ingreso').map((c) => c.id));
@@ -124,6 +124,30 @@ describe('migración 1 → 2: categorías por defecto nuevas', () => {
     const otra = upgrade(clone(r));
     expect(otra.categories.some((c) => c.id === 'c-seguros')).toBe(false);
     expect(otra).toEqual(r);
+  });
+});
+
+describe('migración 2 → 3: presupuestos', () => {
+  it('datos v2 pasan a v3 con budgets vacío, sin perder campos', () => {
+    const v2 = { ...upgrade(clone(createSeed(REF))), schemaVersion: 2 };
+    delete v2.budgets;
+    const r = upgrade(clone(v2));
+    expect(r.schemaVersion).toBe(3);
+    expect(r.budgets).toEqual([]);
+    const { schemaVersion, budgets, ...resto } = r;
+    const { schemaVersion: _v, ...restoV2 } = v2;
+    expect(resto).toEqual(restoV2);
+  });
+
+  it('conserva los presupuestos que ya existan', () => {
+    const b = { id: 'b1', nombre: 'Viaje', icono: '🏖️', color: '#000', monto: 100, inicio: '2027-01-10', fin: '2027-01-20' };
+    const r = upgrade({ accounts: [], transactions: [], budgets: [b], schemaVersion: 2 });
+    expect(r.budgets).toEqual([b]);
+  });
+
+  it('validStructure rechaza budgets que no sea un arreglo', () => {
+    expect(validStructure({ accounts: [], transactions: [], budgets: {} })).toBe(false);
+    expect(validStructure({ accounts: [], transactions: [], budgets: [] })).toBe(true);
   });
 });
 

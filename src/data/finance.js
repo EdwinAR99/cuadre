@@ -79,3 +79,22 @@ export function bucketTotals(r) {
   }
   return { buckets: b, labels: b.map((x) => x.label), ing, gas };
 }
+
+const UNKNOWN_CAT = { nombre: 'Sin categoría', color: '#94a3b8', icono: '❔' };
+
+/** Gastos de `list` agrupados por categoría, de mayor a menor: [{ c: categoría, v: total }]. */
+export function expensesByCategory(list) {
+  const byCat = {};
+  for (const t of list) if (t.tipo === 'gasto') byCat[t.categoriaId] = (byCat[t.categoriaId] || 0) + t.monto;
+  return Object.entries(byCat)
+    .map(([id, v]) => ({ c: find('categories', id) || UNKNOWN_CAT, v }))
+    .sort((a, b) => b.v - a.v);
+}
+
+/** Gastos de `list` agrupados por cuenta (solo cuentas con gasto), de mayor a menor: [{ a: cuenta, v: total }]. */
+export function expensesByAccount(list) {
+  return store.state.accounts
+    .map((a) => ({ a, v: list.filter((t) => t.tipo === 'gasto' && t.cuentaId === a.id).reduce((s, t) => s + t.monto, 0) }))
+    .filter((x) => x.v > 0)
+    .sort((a, b) => b.v - a.v);
+}

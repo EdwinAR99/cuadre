@@ -66,7 +66,7 @@ describe('load: casos válidos', () => {
     const guardado = JSON.parse(ls.data.get(KEY));
     expect(guardado.schemaVersion).toBe(SCHEMA_VERSION);
     const { schemaVersion, ...resto } = guardado;
-    expect(resto).toEqual(JSON.parse(raw));
+    expect(resto).toEqual({ ...JSON.parse(raw), budgets: [] }); // la migración 2 → 3 agrega la colección vacía
     expect(ls.data.get(PRE_KEY)).toBe(raw);
     // La copia se escribe antes que los datos migrados.
     expect(ls.writes).toEqual([PRE_KEY, KEY]);

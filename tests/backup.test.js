@@ -19,6 +19,7 @@ describe('buildBackup / parseBackup', () => {
       movimientos: state.transactions.length,
       programados: state.scheduled.length,
       metas: state.goals.length,
+      presupuestos: 0,
     });
   });
 
@@ -86,6 +87,14 @@ describe('parseBackup: exportaciones antiguas', () => {
       movimientos: seed.transactions.length,
       programados: seed.scheduled.length,
       metas: seed.goals.length,
+      presupuestos: 0, // respaldo de una versión sin presupuestos
     });
+  });
+});
+
+describe('resumen con presupuestos', () => {
+  it('cuenta los presupuestos del respaldo', () => {
+    const datos = { accounts: [], transactions: [], budgets: [{ id: 'b1' }, { id: 'b2' }] };
+    expect(parseBackup(JSON.stringify(buildBackup(datos, NOW))).resumen.presupuestos).toBe(2);
   });
 });

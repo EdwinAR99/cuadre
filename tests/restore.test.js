@@ -85,6 +85,18 @@ describe('restoreFrom', () => {
     expect(store.state.transactions).toHaveLength(respaldo.transactions.length);
   });
 
+  it('restaura presupuestos y gastos asignados sin cambios', () => {
+    const respaldo = seedBackup();
+    const b = { id: 'b1', nombre: 'Viaje', icono: '🏖️', color: '#0ea5e9', monto: 500000, inicio: '2026-11-01', fin: '2026-11-30' };
+    respaldo.budgets = [b];
+    const t = respaldo.transactions.find((x) => x.tipo === 'gasto');
+    t.presupuestoId = 'b1';
+    expect(restoreFrom(respaldo)).toEqual({ ok: true });
+    expect(store.state.budgets).toEqual([b]);
+    expect(store.state.transactions.find((x) => x.id === t.id).presupuestoId).toBe('b1');
+    expect(JSON.parse(ls.getItem(KEY)).budgets).toEqual([b]);
+  });
+
   it('si la migración falla, informa el error y no toca nada', () => {
     const antes = clone(store.state);
     const guardado = ls.getItem(KEY);

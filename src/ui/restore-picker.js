@@ -27,6 +27,7 @@ function confirmRestore({ datos, creado, resumen }, { mensaje, onConfirm }) {
       <li><span>Movimientos</span><b>${resumen.movimientos}</b></li>
       <li><span>Programados</span><b>${resumen.programados}</b></li>
       <li><span>Metas</span><b>${resumen.metas}</b></li>
+      <li><span>Presupuestos</span><b>${resumen.presupuestos}</b></li>
     </ul>
     <p class="confirm-msg">${mensaje}</p>
     <div class="btn-row"><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="rs-yes">Restaurar</button></div>`,

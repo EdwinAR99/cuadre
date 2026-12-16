@@ -20,6 +20,7 @@ export function summarize(datos) {
     movimientos: datos.transactions.length,
     programados: (datos.scheduled || []).length,
     metas: (datos.goals || []).length,
+    presupuestos: (datos.budgets || []).length,
   };
 }
 

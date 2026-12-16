@@ -98,3 +98,43 @@ export function areaLineConfig(labels, values, label = 'Saldo') {
     },
   };
 }
+
+/**
+ * Ritmo de un presupuesto: gastado acumulado (línea con relleno, en `color`) frente a la línea
+ * ideal punteada que llega al monto el último día. `real` trae null en los días futuros.
+ */
+export function paceLineConfig(labels, real, ideal, color = cssVar('--primary')) {
+  const hex = /^#[0-9a-f]{6}$/i.test(color) ? color : cssVar('--primary');
+  return {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Gastado', data: real, borderColor: hex, borderWidth: 2.5, cubicInterpolationMode: 'monotone', pointRadius: 0, pointHoverRadius: 4,
+          spanGaps: false, fill: true,
+          backgroundColor: ({ chart }) => {
+            if (!chart.chartArea) return 'transparent';
+            const g = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
+            g.addColorStop(0, hex + '44');
+            g.addColorStop(1, hex + '00');
+            return g;
+          },
+        },
+        {
+          label: 'Ideal', data: ideal, borderColor: cssVar('--text-3'), borderWidth: 1.5, borderDash: [5, 4],
+          pointRadius: 0, pointHoverRadius: 3, fill: false, tension: 0,
+        },
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, boxHeight: 8 } },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.parsed.y)}` } },
+      },
+      scales: { x: xAxis(8), y: { beginAtZero: true, ...yAxis() } },
+    },
+  };
+}

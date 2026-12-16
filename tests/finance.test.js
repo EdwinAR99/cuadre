@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { store, upsert, removeAccount } from '../src/data/store.js';
-import { balance, totalBalance, txIn, totals, buckets, bucketTotals } from '../src/data/finance.js';
+import { balance, totalBalance, txIn, totals, buckets, bucketTotals, expensesByCategory, expensesByAccount } from '../src/data/finance.js';
 import { contribute, goalProgress } from '../src/data/goals.js';
 import { periodRange } from '../src/utils/date.js';
 import { loadEmpty, loadSeed, REF } from './helpers.js';
@@ -57,6 +57,27 @@ describe('txIn / totals / buckets', () => {
     const d = bucketTotals(periodRange('año', 0, REF));
     expect(d.gas[2]).toBe(40);
     expect(d.ing[2]).toBe(70);
+  });
+});
+
+describe('gastos por categoría y por cuenta', () => {
+  beforeEach(() => loadEmpty());
+  const list = () => store.state.transactions;
+
+  it('agrupa solo gastos por categoría, de mayor a menor, con "Sin categoría" si no existe', () => {
+    tx({ tipo: 'gasto', monto: 100, cuentaId: 'a1', categoriaId: 'c-comida', fecha: '2026-11-01' });
+    tx({ tipo: 'gasto', monto: 300, cuentaId: 'a2', categoriaId: 'c-transporte', fecha: '2026-11-02' });
+    tx({ tipo: 'gasto', monto: 50, cuentaId: 'a1', categoriaId: 'c-comida', fecha: '2026-11-03' });
+    tx({ tipo: 'gasto', monto: 10, cuentaId: 'a1', categoriaId: 'c-borrada', fecha: '2026-11-03' });
+    tx({ tipo: 'ingreso', monto: 999, cuentaId: 'a1', categoriaId: 'c-salario', fecha: '2026-11-03' });
+    expect(expensesByCategory(list()).map(({ c, v }) => [c.nombre, v])).toEqual([['Transporte', 300], ['Comida', 150], ['Sin categoría', 10]]);
+  });
+
+  it('agrupa solo gastos por cuenta, omite cuentas sin gasto', () => {
+    tx({ tipo: 'gasto', monto: 100, cuentaId: 'a1', fecha: '2026-11-01' });
+    tx({ tipo: 'gasto', monto: 300, cuentaId: 'a1', fecha: '2026-11-02' });
+    tx({ tipo: 'ingreso', monto: 999, cuentaId: 'a2', fecha: '2026-11-03' });
+    expect(expensesByAccount(list()).map(({ a, v }) => [a.id, v])).toEqual([['a1', 400]]);
   });
 });
 
