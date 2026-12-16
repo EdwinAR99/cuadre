@@ -39,8 +39,7 @@ function budgetCard(b, hoy) {
 
 export default {
   title: 'Presupuestos',
-  nav: 'mas',
-  back: '#/mas',
+  nav: 'presupuestos',
   fab: () => openBudgetForm(),
   render(el) {
     const hoy = todayISO();

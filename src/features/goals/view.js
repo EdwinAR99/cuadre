@@ -39,7 +39,8 @@ function goalCard(g) {
 
 export default {
   title: 'Metas de ahorro',
-  nav: 'metas',
+  nav: 'mas',
+  back: '#/mas',
   fab: () => openGoalForm(),
   render(el) {
     const { goals } = store.state;

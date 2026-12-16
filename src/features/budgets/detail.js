@@ -35,7 +35,7 @@ function statsHTML(b, s) {
 
 export default {
   title: () => current()?.nombre || 'Presupuesto',
-  nav: 'mas',
+  nav: 'presupuestos',
   back: '#/presupuestos',
   fab: () => {
     const b = current();
