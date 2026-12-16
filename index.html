@@ -6,14 +6,10 @@
   <meta name="theme-color" content="#5b5bd6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Gestor de Gastos</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <title>Cuadre</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
 </head>
 <body>
   <div id="app">
@@ -50,9 +46,9 @@
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         <span>Calendario</span>
       </a>
-      <a href="#/metas" data-nav="metas">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-        <span>Metas</span>
+      <a href="#/presupuestos" data-nav="presupuestos">
+        <svg viewBox="0 0 24 24"><path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M17 13.5h.01"/></svg>
+        <span>Presupuestos</span>
       </a>
       <a href="#/mas" data-nav="mas">
         <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
@@ -64,19 +60,6 @@
     <div id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/notifications.js"></script>
-  <script src="js/forms.js"></script>
-  <script src="js/views/dashboard.js"></script>
-  <script src="js/views/transactions.js"></script>
-  <script src="js/views/calendar.js"></script>
-  <script src="js/views/charts.js"></script>
-  <script src="js/views/goals.js"></script>
-  <script src="js/views/accounts.js"></script>
-  <script src="js/views/scheduled.js"></script>
-  <script src="js/views/settings.js"></script>
-  <script src="js/app.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

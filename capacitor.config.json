@@ -1,0 +1,19 @@
+{
+  "appId": "co.cuadre.app",
+  "appName": "Cuadre",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#f5f6fb"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": false,
+      "backgroundColor": "#5b5bd6",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#5b5bd6"
+    }
+  }
+}

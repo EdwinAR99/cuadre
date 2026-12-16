@@ -1,0 +1,6 @@
+/* Orden: variables → base → estructura → componentes → estilos por funcionalidad */
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './features.css';
