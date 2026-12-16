@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # Huella SHA-256 del certificado de ~/.android/debug.keystore del computador.
+  # Si el APK no se firma con esta llave, no se publica (no se instalaría encima de la app).
+  CERT_SHA256: 1cfba10705763f20f992b9d89241bde5a8a4d16279476bf07e92bb44130c6625
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -22,7 +27,7 @@ jobs:
 
     steps:
       - name: Descargar código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Comprobar que la etiqueta coincide con package.json
         run: |
@@ -33,7 +38,7 @@ jobs:
           fi
 
       - name: Instalar Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -45,7 +50,7 @@ jobs:
         run: npm test
 
       - name: Instalar Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -59,8 +64,9 @@ jobs:
             echo "::error::Falta el secret DEBUG_KEYSTORE_BASE64"
             exit 1
           fi
-          mkdir -p ~/.android
-          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > ~/.android/debug.keystore
+          KEYSTORE="$RUNNER_TEMP/debug.keystore"
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          echo "CUADRE_DEBUG_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
 
       - name: Compilar web y sincronizar Android
         run: npm run android:sync
@@ -68,6 +74,17 @@ jobs:
       - name: Compilar APK
         working-directory: android
         run: bash ./gradlew assembleDebug --no-daemon
+
+      - name: Comprobar la firma del APK
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          FIRMA=$("$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk \
+            | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+          echo "Firma del APK: $FIRMA"
+          if [ "$FIRMA" != "$CERT_SHA256" ]; then
+            echo "::error::El APK no está firmado con tu debug.keystore (esperada $CERT_SHA256). Revisa el secret DEBUG_KEYSTORE_BASE64."
+            exit 1
+          fi
 
       - name: Publicar release
         env:
@@ -81,4 +98,4 @@ jobs:
 
       - name: Borrar la llave de firma
         if: always()
-        run: rm -f ~/.android/debug.keystore
+        run: rm -f "$RUNNER_TEMP/debug.keystore"
