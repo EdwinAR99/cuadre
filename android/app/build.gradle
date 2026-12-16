@@ -29,6 +29,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // En CI (workflow de release) la llave de depuración llega por CUADRE_DEBUG_KEYSTORE.
+    // En el computador no se define y se usa la de siempre, ~/.android/debug.keystore.
+    def ciDebugKeystore = System.getenv('CUADRE_DEBUG_KEYSTORE')
+    if (ciDebugKeystore) {
+        signingConfigs {
+            debug {
+                storeFile file(ciDebugKeystore)
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
