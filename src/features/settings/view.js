@@ -3,15 +3,15 @@ import {
   store, save, upsert, remove, clearAll, restoreFrom, undoRestore, hasRestoreSnapshot,
 } from '../../data/store.js';
 import { COLORES, MONEDAS } from '../../data/constants.js';
-import { buildBackup, backupFileName } from '../../data/backup.js';
+import { readUpdatePrefs, writeUpdatePrefs } from '../../data/storage.js';
 import { esc } from '../../utils/format.js';
 import { render } from '../../core/router.js';
 import { applyTheme } from '../../core/theme.js';
 import { resetTxFilter } from '../../core/ui-state.js';
 import { confirmSheet, toast } from '../../ui/sheet.js';
+import { exportBackup } from '../../ui/export-backup.js';
 import { bindRestorePicker } from '../../ui/restore-picker.js';
 import { isNative } from '../../services/platform.js';
-import { saveBackupFile } from '../../services/backup-file.js';
 import * as notifications from '../../services/notifications/index.js';
 
 const PERM_TEXT = {
@@ -32,16 +32,6 @@ const RESTORE_ERRORS = {
   guardar: 'No se pudo guardar el respaldo. Tus datos no cambiaron.',
   migracion: 'No se pudieron convertir los datos del respaldo a esta versión de la app. Tus datos no cambiaron.',
 };
-
-async function exportBackup() {
-  const now = new Date();
-  try {
-    const r = await saveBackupFile(backupFileName(now), JSON.stringify(buildBackup(store.state, now), null, 2));
-    if (r === 'ok' && !isNative()) toast('Respaldo descargado');
-  } catch {
-    toast('No se pudo exportar el respaldo');
-  }
-}
 
 /** Refresca todo lo que depende de los datos tras reemplazarlos. */
 function afterDataReplaced(msg) {
@@ -113,6 +103,12 @@ export default {
         </form>
       </div>
 
+      ${native ? `<div class="card">
+        <h3>Actualizaciones</h3>
+        <div class="setting-row"><div class="row-main"><b>Buscar automáticamente</b><small>Una vez al día consulta en GitHub si hay una versión nueva. No envía tus datos.</small></div>
+          <label class="switch"><input type="checkbox" id="auto-update" aria-label="Buscar actualizaciones automáticamente" ${readUpdatePrefs().auto ? 'checked' : ''}><span></span></label></div>
+      </div>` : ''}
+
       <div class="card">
         <h3>Datos</h3>
         <div class="setting-row"><div class="row-main"><b>Exportar respaldo</b><small>${native ? 'Guárdalo en Drive o envíalo por WhatsApp o correo' : 'Descarga un archivo con todos tus datos'}</small></div><button class="btn sm ghost" id="export">Exportar</button></div>
@@ -166,6 +162,13 @@ export default {
       upsert('categories', { nombre, icono: f.icono.value.trim() || '🏷️', tipo: f.tipo.value, color });
       toast('Categoría agregada');
       render();
+    });
+
+    el.querySelector('#auto-update')?.addEventListener('change', (e) => {
+      if (!writeUpdatePrefs({ auto: e.target.checked })) {
+        e.target.checked = !e.target.checked;
+        toast('No se pudo guardar el cambio');
+      }
     });
 
     el.querySelector('#export').addEventListener('click', exportBackup);

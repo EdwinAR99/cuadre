@@ -18,8 +18,11 @@ async function updateStatusBar(dark) {
   } catch { /* algunas versiones de Android ignoran el color (edge-to-edge) */ }
 }
 
-/** `recovery`: pantalla de recuperación, sin rutas ni notificaciones (no hay datos cargados). */
-export async function initNativeShell({ recovery = false } = {}) {
+/**
+ * - recovery: pantalla de recuperación, sin rutas ni notificaciones (no hay datos cargados).
+ * - onResume: se llama al volver a la app, salvo en modo recuperación.
+ */
+export async function initNativeShell({ recovery = false, onResume } = {}) {
   if (!isNative()) return;
 
   App.addListener('backButton', () => {
@@ -31,7 +34,12 @@ export async function initNativeShell({ recovery = false } = {}) {
   });
 
   // Al volver a la app: registrar cobros vencidos y reprogramar avisos.
-  if (!recovery) App.addListener('resume', () => notifications.refresh());
+  if (!recovery) {
+    App.addListener('resume', () => {
+      notifications.refresh();
+      onResume?.();
+    });
+  }
 
   onThemeChange(updateStatusBar);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => updateStatusBar(isDark()));

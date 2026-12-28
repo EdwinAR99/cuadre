@@ -115,3 +115,9 @@
 .recovery-card { text-align: center; }
 .recovery-icon { display: block; font-size: 34px; margin-bottom: 6px; }
 .recovery-msg { font-size: 14.5px; color: var(--text-2); margin-top: 6px; }
+
+/* Hoja de actualización */
+.update-backup { margin-bottom: 14px; }
+.update-status { margin-bottom: 16px; font-size: 14px; color: var(--text-2); }
+.update-status p + .progress { margin-top: 10px; }
+.update-status:not(:has(> :not([hidden]))) { display: none; }

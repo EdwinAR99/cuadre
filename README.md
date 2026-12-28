@@ -61,7 +61,7 @@ Exporta, restaura, deshaz la restauración y recupera datos dañados sin perder 
 </tr>
 </table>
 
-> 🌗 Tema claro, oscuro o el del sistema · 📴 Funciona sin internet · 🔒 Sin cuentas ni nube
+> 🌗 Tema claro, oscuro o el del sistema · 📴 Funciona sin internet · 🔒 Sin cuentas ni nube · ⬆️ Se actualiza desde la app
 
 ---
 
@@ -129,7 +129,13 @@ Los avisos se programan en el sistema a las **9:00 a. m.**, los días de aviso a
 
 <br>
 
-Descarga el APK nuevo desde [Releases](https://github.com/EdwinAR99/cuadre/releases/latest) e instálalo **encima** de la app, sin desinstalarla: tus datos se conservan. Por si acaso, [exporta un respaldo](#-respaldo-de-tus-datos) antes.
+**Desde la app** (versiones posteriores a la 1.6.0): cuando haya una versión nueva, Cuadre te avisa al abrirla. También puedes buscarla en **Más → Acerca de → Buscar actualizaciones**. Toca **Actualizar** y confirma en la ventana de Android. La primera vez, Android te pedirá permitir que Cuadre instale aplicaciones.
+
+**A mano** (necesario si tienes la 1.6.0 o una anterior): descarga el APK nuevo desde [Releases](https://github.com/EdwinAR99/cuadre/releases/latest) e instálalo **encima** de la app, sin desinstalarla.
+
+En ambos casos tus datos se conservan. Por si acaso, [exporta un respaldo](#-respaldo-de-tus-datos) antes.
+
+**Privacidad:** la app consulta en GitHub cuál es la última versión, como máximo una vez al día. No envía tus datos; GitHub solo ve una petición desde tu conexión, como al abrir su página. Puedes apagar la búsqueda automática en **Más → Ajustes → Actualizaciones**.
 
 </details>
 
@@ -155,6 +161,7 @@ Al restaurar, los respaldos de versiones anteriores se convierten al formato act
 
 Si al iniciar los datos guardados están dañados, son de una versión más nueva de la app (por ejemplo, tras instalar un APK anterior) o no se pueden convertir al formato actual, la app muestra la pantalla **Recuperar datos** en lugar de abrirse. En esa pantalla no se modifica nada hasta que elijas una opción:
 
+- **Buscar actualización:** solo aparece en Android si los datos son de una versión más nueva; instala la última versión de la app sin tocar tus datos.
 - **Restaurar respaldo:** reemplaza los datos ilegibles por los de un archivo de respaldo.
 - **Exportar datos originales:** guarda el texto tal como estaba (`cuadre-datos-originales-AAAA-MM-DD.json`, o `.txt` si no es JSON), por el mismo medio que los respaldos.
 - **Empezar de cero:** abre la app vacía, después de confirmar.
@@ -263,21 +270,25 @@ src/
     scheduled.js            programados: avanzar, pagar, proyectar, alertas
     goals.js                metas: aportes y progreso
     budgets.js              presupuestos: estado, gastado, ritmo de gasto, duplicar, desvincular
+    updates.js              actualizaciones: interpretar el release, comparar versiones, cuándo buscar
     constants.js            catálogos (categorías, monedas, colores)
   services/                 integración con la plataforma
     platform.js             ¿web o nativo?
     native-shell.js         botón atrás, barra de estado, splash, resume
     notifications/          API común; web.js (navegador) / native.js (Android)
     backup-file.js          entrega del respaldo: Compartir (Android) o descarga (web)
+    updates.js              actualización en Android: consultar GitHub, descargar, verificar e instalar
   ui/                       componentes reutilizables
     sheet.js  rows.js  charts.js  period-bar.js  form-controls.js  bell.js  actions.js
+    export-backup.js        exportar el respaldo (Ajustes y hoja de actualización)
     restore-picker.js       elegir un respaldo y confirmar (Ajustes y recuperación)
   features/<funcionalidad>/ vista (view.js) y formularios de cada sección
     dashboard  transactions  calendar  reports  goals  budgets  accounts  scheduled  settings  recovery
+    updates/sheet.js        hoja de actualización y búsqueda manual y automática
   styles/                   tokens · base · layout · components · features
 public/                     icono, manifest y service worker (PWA)
 scripts/make-icons.mjs      genera las imágenes de resources/
-android/                    proyecto nativo generado por Capacitor
+android/                    proyecto nativo generado por Capacitor, más ApkInstallerPlugin.java (verifica e instala el APK)
 tests/                      pruebas unitarias; fixtures/seed.js son los datos de ejemplo de las pruebas
 ```
 
@@ -296,6 +307,8 @@ tests/                      pruebas unitarias; fixtures/seed.js son los datos de
 | `…:antes-de-restaurar` | datos previos a la última restauración (para **Deshacer restauración**) |
 | `…:antes-de-migrar` | texto guardado antes de la última migración de esquema |
 | `…:ilegible` | texto ilegible reemplazado desde la pantalla de recuperación |
+
+Aparte está `cuadre-actualizaciones`, con las preferencias de actualización (búsqueda automática, última búsqueda y versión pospuesta). No forma parte de los datos ni de los respaldos.
 
 Si `cuadre-datos` no existe, `readRaw()` lee la clave anterior al renombrado, `gestor-gastos-demo-v1` (`LEGACY_KEY`), y `load()` guarda esos datos en la clave actual. La clave anterior nunca se escribe ni se borra.
 

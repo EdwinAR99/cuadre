@@ -88,3 +88,15 @@ export function clearSnapshot() {
     /* almacenamiento no disponible */
   }
 }
+
+/**
+ * Preferencias de actualización: { auto, ultimaBusqueda?: 'AAAA-MM-DD', pospuesta?: 'X.Y.Z' }.
+ * Van aparte de los datos: no viajan en los respaldos y existen también en modo recuperación.
+ */
+const UPDATE_PREFS_KEY = 'cuadre-actualizaciones';
+
+export function readUpdatePrefs() {
+  const p = read(UPDATE_PREFS_KEY);
+  return p && typeof p === 'object' && !Array.isArray(p) ? { ...p, auto: p.auto !== false } : { auto: true };
+}
+export const writeUpdatePrefs = (cambios) => write(UPDATE_PREFS_KEY, { ...readUpdatePrefs(), ...cambios });

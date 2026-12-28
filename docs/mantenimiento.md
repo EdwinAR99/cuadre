@@ -29,6 +29,19 @@ git push origin v1.7.0
 - El APK se firma con el `debug.keystore` del mantenedor, guardado en el secret `DEBUG_KEYSTORE_BASE64` del repositorio, así que se instala **encima** de la app sin perder datos. El workflow comprueba la huella del certificado (`CERT_SHA256`) y no publica si no coincide. Si cambias de llave, actualiza el secret y la huella:
   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore")) | gh secret set DEBUG_KEYSTORE_BASE64`
 
+## 📡 Para que las apps instaladas encuentren la versión nueva
+
+La app consulta `releases/latest` de este repositorio y solo ofrece un release que cumpla lo que exige `parseRelease` en [`src/data/updates.js`](../src/data/updates.js). Si algo de esto cambia, las apps ya instaladas dejan de actualizarse y toca instalar a mano:
+
+- El repositorio debe seguir siendo **público** y llamarse `EdwinAR99/cuadre`.
+- La etiqueta debe ser `vX.Y.Z` y el archivo, `cuadre-vX.Y.Z.apk`.
+- El archivo debe tener su huella SHA-256 (`digest`). GitHub la calcula al subirlo.
+- El release debe ser el último publicado; los borradores y las versiones preliminares no se ofrecen.
+
+**Si un release sale defectuoso**, publica cuanto antes un parche con una versión **mayor**. Android no permite volver a una anterior, así que borrar el release solo evita que lo instale más gente.
+
+**Cuida la llave de firma y tu cuenta de GitHub:** la huella viene del mismo GitHub que el archivo, así que lo que impide instalar un APK ajeno es la firma.
+
 ## 🛡️ Para que las actualizaciones no borren los datos
 
 Una versión nueva conserva los datos solo si se instala encima de la anterior, sin desinstalar. Para eso deben mantenerse estas tres cosas:

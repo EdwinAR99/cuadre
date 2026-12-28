@@ -10,8 +10,11 @@ import { registerViews, setDefaultFab, startRouter, runFab, render } from './cor
 import { $ } from './utils/dom.js';
 import { initActions } from './ui/actions.js';
 import { initNativeShell } from './services/native-shell.js';
+import { isNative } from './services/platform.js';
+import { cleanOldDownloads } from './services/updates.js';
 import * as notifications from './services/notifications/index.js';
 import { openTransactionForm } from './features/transactions/form.js';
+import { checkInBackground } from './features/updates/sheet.js';
 import { renderRecovery } from './features/recovery/view.js';
 
 import dashboard from './features/dashboard/view.js';
@@ -48,8 +51,12 @@ if (carga.ok) {
   $('#fab').addEventListener('click', runFab);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
   startRouter();
-  initNativeShell();
+  initNativeShell({ onResume: checkInBackground });
   notifications.init();
+  if (isNative()) {
+    cleanOldDownloads(__APP_VERSION__);
+    checkInBackground();
+  }
 } else {
   // Modo recuperación: sin router ni notificaciones, porque dependen de los datos.
   $('#app').classList.add('recovery');
