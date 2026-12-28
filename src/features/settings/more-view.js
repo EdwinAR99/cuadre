@@ -3,6 +3,7 @@ import { store } from '../../data/store.js';
 import { totalBalance } from '../../data/finance.js';
 import { money } from '../../utils/format.js';
 import { isNative } from '../../services/platform.js';
+import { checkManually } from '../updates/sheet.js';
 
 const item = (href, ico, color, title, sub) => `
   <a class="row" href="${href}"><span class="ico" style="--c:${color}">${ico}</span>
@@ -28,6 +29,8 @@ export default {
         <h3>Acerca de</h3>
         <p style="font-size:14.5px;margin-bottom:4px"><b>Cuadre</b> ${__APP_VERSION__}</p>
         <p class="muted" style="font-size:13.5px">Tus datos se guardan solo ${where}. Haz un respaldo de vez en cuando desde Ajustes → Datos.</p>
+        ${isNative() ? '<button class="btn sm ghost" id="check-update" style="margin-top:12px">Buscar actualizaciones</button>' : ''}
       </div>`;
+    el.querySelector('#check-update')?.addEventListener('click', (e) => checkManually(e.currentTarget));
   },
 };

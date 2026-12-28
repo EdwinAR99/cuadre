@@ -10,6 +10,7 @@ import { confirmSheet, toast } from '../../ui/sheet.js';
 import { bindRestorePicker } from '../../ui/restore-picker.js';
 import { saveBackupFile } from '../../services/backup-file.js';
 import { isNative } from '../../services/platform.js';
+import { checkManually } from '../updates/sheet.js';
 
 const MENSAJES = {
   json: 'Los datos guardados en este dispositivo están dañados y no se pueden leer.',
@@ -63,6 +64,7 @@ export function renderRecovery({ motivo, raw }) {
   const el = $('#view');
   const acciones = [
     motivo === 'acceso' && row('Reintentar', 'Vuelve a intentar leer tus datos', '<button class="btn sm primary" id="rc-retry">Reintentar</button>'),
+    motivo === 'version' && isNative() && row('Buscar actualización', 'Instala la versión más nueva de la app para abrir tus datos', '<button class="btn sm primary" id="rc-update">Buscar</button>'),
     row('Restaurar respaldo', 'Reemplaza los datos por los de un archivo de respaldo', '<button class="btn sm ghost" id="rc-restore">Elegir</button>'),
     raw != null && row('Exportar datos originales', 'Guarda el texto tal como estaba, para revisarlo o pedir ayuda', '<button class="btn sm ghost" id="rc-export">Exportar</button>'),
     row('Empezar de cero', 'Abre la app vacía. Se guarda aparte una copia de los datos originales', '<button class="btn sm danger" id="rc-clear">Empezar</button>'),
@@ -78,6 +80,7 @@ export function renderRecovery({ motivo, raw }) {
     <div class="card">${acciones}</div>`;
 
   el.querySelector('#rc-retry')?.addEventListener('click', () => location.reload());
+  el.querySelector('#rc-update')?.addEventListener('click', (e) => checkManually(e.currentTarget));
   el.querySelector('#rc-export')?.addEventListener('click', () => exportOriginal(raw));
   bindRestorePicker(el.querySelector('#rc-restore'), {
     mensaje: 'Los datos del respaldo <b>reemplazarán</b> a los que no se pudieron leer. Se guardará aparte una copia de los datos originales.',

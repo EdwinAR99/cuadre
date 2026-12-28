@@ -1,7 +1,7 @@
 {
   "name": "cuadre",
   "private": true,
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Cuadre: gastos, ingresos, cuentas, cobros programados y metas de ahorro (web + Android con Capacitor).",
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.2",
+    "@capacitor/file-transfer": "^2.0.8",
     "@capacitor/filesystem": "^8.1.5",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",

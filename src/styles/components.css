@@ -71,6 +71,7 @@
   font-weight: 700; font-size: 15px;
   background: var(--surface-2); color: var(--text);
 }
+.btn:disabled { opacity: .5; }
 .btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: var(--on-primary); }
 .btn.danger { background: var(--exp); color: #fff; }
 .btn.danger-ghost { background: transparent; color: var(--exp); }
