@@ -8,7 +8,7 @@
 
 App móvil para llevar **gastos, ingresos, varias cuentas, cobros programados con recordatorios, metas de ahorro y presupuestos**, sin servidores ni registros: todo vive en tu teléfono.
 
-![Versión](https://img.shields.io/badge/versión-1.6.0-5b5bd6?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.7.0-5b5bd6?style=for-the-badge)
 ![Android](https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Privado](https://img.shields.io/badge/datos-100%25_locales-8b6cf0?style=for-the-badge&logo=letsencrypt&logoColor=white)
 
